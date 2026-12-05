@@ -155,7 +155,8 @@ with its charts ready under <strong>Charts</strong>.</p>
 and ruler on the left, undo, redo and <strong>Done</strong> on the right. A coloured
 bar under the active tool shows its colour.</p>
 <p><strong>Tap a tool twice</strong> to open its options: colours, <strong>Size</strong>, and for the
-marker <strong>Opacity</strong>. At low opacity the marker is a highlighter.</p>
+marker <strong>Opacity</strong>. At low opacity the marker is a highlighter. The
+marker and the pen each keep their own colour.</p>
 <p><strong>Presets.</strong> The three round chips at the top of a pen&#39;s options each
 hold a whole pen: tool, colour, size and transparency. Tap a chip to
 switch to it. <strong>Hold</strong> a chip to save your current pen into it. They come
@@ -310,20 +311,13 @@ backup.</li>
 <script>
 (function () {
   try {
-    var p = location.pathname, now = new Date(), key = 'purl-visit';
-    var day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var seen = null;
-    try { seen = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
-    if (!seen || seen.d !== day || !seen.p) seen = { d: day, p: [] };
-    if (seen.p.indexOf(p) >= 0) return;
+    var p = location.pathname;
     var r = '';
     try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) r = h; } catch (e) {}
     var body = JSON.stringify({ p: p, r: r }), url = "https://editor.hbc3.no/api/public/visit";
     var sent = false;
     try { sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {});
-    seen.p.push(p);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 })();
 </script>

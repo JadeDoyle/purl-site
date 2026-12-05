@@ -232,6 +232,15 @@ way next time.</p>
 usual knitting direction: stitch 1 at the right, row 1 at the
 bottom. On Android you are asked whether to <strong>Save to device</strong> or
 <strong>Share</strong>.</p>
+<h3 id="rows-as-colour-blocks">Rows as colour blocks</h3>
+<p>The page icon beside a chart opens <strong>Write out the
+chart</strong>. <strong>Colour blocks</strong> shows each row as an arrow for the way you work
+it, the row number with RS or WS, then a box for each run of one colour,
+filled with the colour and holding how many stitches it takes. Corner to
+corner shows each diagonal row the same way. <strong>Colour blocks as PDF</strong>
+prints the rows, or shares them as a PDF to keep. <strong>Text</strong> shows the same
+rows written out, each colour named by its letter and a colour word, or by
+the name you gave it.</p>
 <h2 id="charts-inside-a-pattern">Charts inside a pattern</h2>
 <p>A chart does not have to stand alone.</p>
 <ul>
@@ -386,20 +395,13 @@ picker come from.</li>
 <script>
 (function () {
   try {
-    var p = location.pathname, now = new Date(), key = 'purl-visit';
-    var day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var seen = null;
-    try { seen = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
-    if (!seen || seen.d !== day || !seen.p) seen = { d: day, p: [] };
-    if (seen.p.indexOf(p) >= 0) return;
+    var p = location.pathname;
     var r = '';
     try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) r = h; } catch (e) {}
     var body = JSON.stringify({ p: p, r: r }), url = "https://editor.hbc3.no/api/public/visit";
     var sent = false;
     try { sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {});
-    seen.p.push(p);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 })();
 </script>

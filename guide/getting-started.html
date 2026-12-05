@@ -50,15 +50,20 @@ with the full stop, or follow the link from purl.no.</p>
 <p>On Android, Purl is on Google Play. Search for <strong>Purl</strong>, or follow
 the link from purl.no.</p>
 <h2 id="the-first-thing-purl-asks">The first thing Purl asks</h2>
-<p>On a fresh install you get one screen, <strong>Welcome to Purl</strong>, and one
-question: <strong>What do you mostly do?</strong> Choose <strong>Knitting</strong> or
-<strong>Crochet</strong>, then tap <strong>Get started</strong>.</p>
+<p>On a fresh install you get <strong>Welcome to Purl</strong> and three questions:
+<strong>Language</strong> (System, English or Norsk), <strong>What do you mostly do?</strong>
+(<strong>Knitting</strong> or <strong>Crochet</strong>) and <strong>How do you measure yarn?</strong> (metric
+or imperial). Each starts on what Purl would use anyway, so tap only
+what you want to change, then <strong>Get started</strong>. Where sync is on offer,
+the button reads <strong>Next</strong>, and a second page asks whether to keep your
+library on all your devices: turn sync on there, or tap <strong>Not now</strong>.
+<strong>Skip</strong>, at the top of the first page, finishes without that page.</p>
 <p>That answer is not a lock. It only decides which set of terms new
 patterns and new projects start in, so a crocheter is not handed
 knitting language on every new screen. You can change it later in
 Settings under <strong>Craft and units</strong>, and any single pattern or project
 can be the other craft.</p>
-<figure class="guidefig"><img src="./images/gs-welcome.webp" alt="The welcome screen with the knitting and crochet choice" width="720" height="1539" style="--w:720;--h:1539" loading="lazy" decoding="async" /><figcaption>Pick the craft you do most. It only sets the starting point.</figcaption></figure>
+<figure class="guidefig"><img src="./images/gs-welcome.webp" alt="The welcome screen with language, knitting or crochet, and how you measure yarn" width="720" height="1539" style="--w:720;--h:1539" loading="lazy" decoding="async" /><figcaption>Pick the craft you do most. It only sets the starting point.</figcaption></figure>
 <h2 id="the-four-tabs">The four tabs</h2>
 <p>Across the bottom of the screen:</p>
 <ul>
@@ -150,7 +155,9 @@ if you make the window narrow again.</p>
 time. A phone is not, unless you turn it sideways. Phones stay locked
 to portrait by default. To unlock them, open Settings and, in the
 <strong>Screen</strong> card, set <strong>Rotation</strong> to <strong>Allow rotation</strong>. On a big phone, turning it sideways
-then gives you the same two-pane layout an iPad gets.</p>
+then gives you the same two-pane layout an iPad gets. A foldable phone is
+a phone when folded and a tablet when opened up: unfolded, it turns on its
+own, as an iPad and an Android tablet do.</p>
 <figure class="guidefig"><img src="./images/gs-ipad-split.webp" alt="An iPad showing the side rail and the two-pane project view" width="720" height="450" style="--w:720;--h:450" loading="lazy" decoding="async" /><figcaption>On an iPad the tabs sit in a rail on the left and the detail opens beside the list.</figcaption></figure>
 <h2 id="when-something-doesnt-work-right">When something doesn&#39;t work right</h2>
 <p>Purl is in active development. If something feels off (a button
@@ -235,20 +242,13 @@ and every report is read.</p>
 <script>
 (function () {
   try {
-    var p = location.pathname, now = new Date(), key = 'purl-visit';
-    var day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var seen = null;
-    try { seen = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
-    if (!seen || seen.d !== day || !seen.p) seen = { d: day, p: [] };
-    if (seen.p.indexOf(p) >= 0) return;
+    var p = location.pathname;
     var r = '';
     try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) r = h; } catch (e) {}
     var body = JSON.stringify({ p: p, r: r }), url = "https://editor.hbc3.no/api/public/visit";
     var sent = false;
     try { sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {});
-    seen.p.push(p);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 })();
 </script>

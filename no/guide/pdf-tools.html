@@ -160,7 +160,7 @@ linjal til venstre, angre, gjør om og <strong>Ferdig</strong> til høyre. En fa
 stripe under det aktive verktøyet viser fargen dets.</p>
 <p><strong>Trykk på et verktøy to ganger</strong> for å åpne valgene: farger,
 <strong>Størrelse</strong>, og for tusjen <strong>Dekkevne</strong>. Med lav dekkevne er tusjen en
-markeringstusj.</p>
+markeringstusj. Tusjen og pennen har hver sin farge.</p>
 <p><strong>Forvalg.</strong> De tre runde chipsene øverst i en penns valg rommer hver sin
 hele penn: verktøy, farge, størrelse og gjennomsiktighet. Trykk på en
 chips for å bytte til den. <strong>Hold</strong> en chips inne for å lagre den pennen
@@ -326,20 +326,13 @@ blir med i en sikkerhetskopi.</li>
 <script>
 (function () {
   try {
-    var p = location.pathname, now = new Date(), key = 'purl-visit';
-    var day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var seen = null;
-    try { seen = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
-    if (!seen || seen.d !== day || !seen.p) seen = { d: day, p: [] };
-    if (seen.p.indexOf(p) >= 0) return;
+    var p = location.pathname;
     var r = '';
     try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) r = h; } catch (e) {}
     var body = JSON.stringify({ p: p, r: r }), url = "https://editor.hbc3.no/api/public/visit";
     var sent = false;
     try { sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {});
-    seen.p.push(p);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 })();
 </script>

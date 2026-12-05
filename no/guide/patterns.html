@@ -179,6 +179,10 @@ med Purl installert, så legges oppskriften til.</li>
 </ul>
 <p>Oppskrifter du har kjøpt har sin egen opphavsrett, så tenk deg om før du
 sender en videre.</p>
+<p><strong>Del som story</strong>, ved siden av <strong>Rediger</strong>, lager et høyt bilde av
+oppskriften til en story på Instagram: bildet, navnet, designeren,
+garnet den trenger, strikkefastheten og størrelsene. Du ser bildet
+først, med <strong>Lys</strong> og <strong>Mørk</strong>; <strong>Del</strong> sender bildet, ikke oppskriften.</p>
 <h2 id="ordne">Ordne</h2>
 <ul>
 <li><strong>Kategorier</strong>: Genser, Lue, Votter og hva du ellers legger til.</li>
@@ -270,20 +274,13 @@ en sikkerhetskopi.</li>
 <script>
 (function () {
   try {
-    var p = location.pathname, now = new Date(), key = 'purl-visit';
-    var day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var seen = null;
-    try { seen = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
-    if (!seen || seen.d !== day || !seen.p) seen = { d: day, p: [] };
-    if (seen.p.indexOf(p) >= 0) return;
+    var p = location.pathname;
     var r = '';
     try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) r = h; } catch (e) {}
     var body = JSON.stringify({ p: p, r: r }), url = "https://editor.hbc3.no/api/public/visit";
     var sent = false;
     try { sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {});
-    seen.p.push(p);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 })();
 </script>

@@ -94,6 +94,14 @@
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
+      <div><div class="label">Add yarn on the project page</div><div class="sub">link yarn from your stash, or a new one, without opening Edit</div></div>
+    </div>
+    <div class="road-item">
+      <span class="road-dot"></span>
+      <div><div class="label">Share as a story</div><div class="sub">a tall picture of a project or a pattern, with its yarn, needles and gauge, for an Instagram story</div></div>
+    </div>
+    <div class="road-item">
+      <span class="road-dot"></span>
       <div><div class="label">Rename counters where you count</div><div class="sub">hold a counter's name under a video or a chart to rename or delete it</div></div>
     </div>
     <div class="road-item">
@@ -304,6 +312,10 @@
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
+      <div><div class="label">Written rows and colour blocks for colour charts</div><div class="sub">a colour chart's rows written out with each colour named, or as boxes of colour with their counts, row by row or diagonal by diagonal, and as a PDF to print or share</div></div>
+    </div>
+    <div class="road-item">
+      <span class="road-dot"></span>
       <div><div class="label">Colour charts save by themselves</div><div class="sub">undo after closing, copy and paste between charts, and Recently deleted</div></div>
     </div>
     <div class="road-item">
@@ -460,6 +472,10 @@
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
+      <div><div class="label">Start an own stitch from a symbol</div><div class="sub">tap a knit symbol and its lines land on the drawing pad as your own, then add a dot or draw on</div></div>
+    </div>
+    <div class="road-item">
+      <span class="road-dot"></span>
       <div><div class="label">Links in steps</div><div class="sub">a web address in a step of your own pattern opens with a tap</div></div>
     </div>
     <div class="road-item">
@@ -503,7 +519,7 @@
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
-      <div><div class="label">Draw and highlight</div><div class="sub">pens, marker, eraser and lasso, with neat-shape help</div></div>
+      <div><div class="label">Draw and highlight</div><div class="sub">pens, marker, eraser and lasso, with neat-shape help; the pen and the marker keep their own colours</div></div>
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
@@ -632,7 +648,7 @@
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
-      <div><div class="label">Purl in your favourite colour</div><div class="sub">an optional purchase that sets the app to any colour</div></div>
+      <div><div class="label">Purl in your favourite colour</div><div class="sub">an optional purchase that sets the app to any colour, chosen right on Support Purl</div></div>
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
@@ -664,6 +680,10 @@
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
+      <div><div class="label">Foldable phones</div><div class="sub">unfolded, the big screen turns like a small tablet; folded, Purl stays upright</div></div>
+    </div>
+    <div class="road-item">
+      <span class="road-dot"></span>
       <div><div class="label">A Done key on iPad and iPhone number pads</div><div class="sub">put the keyboard away after typing a count, a weight or a length</div></div>
     </div>
     <div class="road-item">
@@ -677,6 +697,10 @@
     <div class="road-item">
       <span class="road-dot"></span>
       <div><div class="label">One-time tips</div><div class="sub">small hints the first time you meet a hidden feature; bring them back from Settings</div></div>
+    </div>
+    <div class="road-item">
+      <span class="road-dot"></span>
+      <div><div class="label">A first run that sets you up</div><div class="sub">language, knitting or crochet and units on one page, then an offer to keep your library on all your devices</div></div>
     </div>
     <div class="road-item">
       <span class="road-dot"></span>
@@ -732,7 +756,7 @@
     </div>
   </section>
 
-<article class="prose"><p class="updated">Purl v0.5.68, early development.</p></article>
+<article class="prose"><p class="updated">Purl v0.5.79, early development.</p></article>
 </main>
 <footer class="site-footer"><div class="footer-inner">
   <div class="footer-cols"><div class="footer-col"><h2>Purl.</h2><ul><li><a href="/">Home</a></li><li><a href="/guide/">User guide</a></li><li><a href="/support/">Support</a></li><li><a href="/feedback/">Send feedback</a></li></ul></div><div class="footer-col"><h2>Updates</h2><ul><li><a href="/changelog/">What's new</a></li><li><a href="/roadmap/">Roadmap</a></li></ul></div><div class="footer-col"><h2>Legal</h2><ul><li><a href="/privacy/">Privacy policy</a></li><li><a href="/terms/">Terms of use</a></li></ul></div><div class="footer-col"><h2>More</h2><ul><li><a href="/press/">Press kit</a></li></ul></div></div>
@@ -792,20 +816,13 @@
 <script>
 (function () {
   try {
-    var p = location.pathname, now = new Date(), key = 'purl-visit';
-    var day = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
-    var seen = null;
-    try { seen = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) {}
-    if (!seen || seen.d !== day || !seen.p) seen = { d: day, p: [] };
-    if (seen.p.indexOf(p) >= 0) return;
+    var p = location.pathname;
     var r = '';
     try { var h = document.referrer ? new URL(document.referrer).hostname : ''; if (h && h !== location.hostname) r = h; } catch (e) {}
     var body = JSON.stringify({ p: p, r: r }), url = "https://editor.hbc3.no/api/public/visit";
     var sent = false;
     try { sent = !!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'text/plain' }))); } catch (e) {}
     if (!sent && window.fetch) fetch(url, { method: 'POST', body: body, keepalive: true, credentials: 'omit', headers: { 'content-type': 'text/plain' } }).catch(function () {});
-    seen.p.push(p);
-    try { sessionStorage.setItem(key, JSON.stringify(seen)); } catch (e) {}
   } catch (e) {}
 })();
 </script>
