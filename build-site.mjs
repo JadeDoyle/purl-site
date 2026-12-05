@@ -1069,8 +1069,9 @@ ${lang === 'en' ? md : `<div lang="en">\n${md}</div>`}`;
 
 // --- user guide (bilingual: user-guide/ + user-guide/no/) -----------------
 // [basename, EN title, NO title, isIndex, group]
-// The guide is four groups: eight short task pages (a few numbered steps, a
-// ringed picture each), where a newcomer starts, the short illustrated
+// The guide is four groups: nine short task pages (a few numbered steps, a
+// ringed picture each; the last one, redeem-code, is how a giveaway winner
+// redeems a colour code), where a newcomer starts, the short illustrated
 // tutorials, and the reference pages they lead into. The order here is the
 // order of the nav.
 const GUIDE_PAGES = [
@@ -1082,6 +1083,7 @@ const GUIDE_PAGES = [
   ['task-chart', 'Follow a chart', 'Følg et diagram', false, 'tasks'],
   ['task-colour', 'Make a colour chart', 'Lag et fargediagram', false, 'tasks'],
   ['task-backup', 'Back up your data', 'Ta sikkerhetskopi av dataene dine', false, 'tasks'],
+  ['redeem-code', 'Redeem a code', 'Løs inn en kode', false, 'tasks'],
   ['README', 'User guide', 'Brukerveiledning', true, 'start'],
   ['getting-started', 'Getting started', 'Kom i gang', false, 'start'],
   ['tutorial-first-project', 'Your first project', 'Ditt første prosjekt', false, 'tutorial'],
