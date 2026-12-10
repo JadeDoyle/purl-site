@@ -645,7 +645,11 @@ function liveLine(lang) {
     if (box) box.removeChild(el);
     if (box && box.className === 'proof' && !box.children.length) box.parentNode.removeChild(box);
   }
-  fetch(el.getAttribute('data-src'), { credentials: 'omit' })
+  // A hanging server must not hold the reserved line open: give up after 6 s
+  // where the browser can (the abort lands in the catch, which drops the line).
+  var opts = { credentials: 'omit' };
+  if (window.AbortSignal && AbortSignal.timeout) opts.signal = AbortSignal.timeout(6000);
+  fetch(el.getAttribute('data-src'), opts)
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d || typeof d.count !== 'number' || !(d.count > 0) || !lines[d.window]) return drop();
