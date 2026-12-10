@@ -62,6 +62,9 @@ for Norway from Apple's public lookup and writes it there only when it moves;
 a failed read keeps the last good value. Google Play has no public rating API:
 copy what the Play listing shows into the `play` block by hand, with the date.
 While Play shows no rating, `rating` stays `null` and that badge is left out.
+A store needs `minCount` ratings for a badge. Below `countMin` (50) the badge
+shows the stars and the score but not the count; the count appears by itself
+once the store passes it.
 The badge words are `store.rating` in the Purl repo's `docs/site/copy.json`.
 
 ## Automatic deploy (GitHub Actions)

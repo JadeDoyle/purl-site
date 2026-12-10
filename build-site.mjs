@@ -108,10 +108,15 @@ function ratingRow(lang) {
   const r1 = new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const n = new Intl.NumberFormat(loc);
   const min = RATINGS.minCount || 1;
+  // Below countMin ratings the badge leaves the count out (the maintainer,
+  // 2026-12-10: "it's still not that many"). The short words come from
+  // copy.json, else the long ones up to the "|" without the trailing comma.
+  const countMin = RATINGS.countMin || 0;
   const chips = [['appStore', SITE.appStoreUrl], ['play', SITE.playUrl]].map(([key, href]) => {
     const s = RATINGS[key];
     if (!s || typeof s.rating !== 'number' || !(s.count >= min) || !t[key]) return '';
-    const words = line(t[key]).replace('{r}', `<b>${r1.format(s.rating)}</b>`).replace('{n}', n.format(s.count));
+    const text = s.count < countMin ? (t[`${key}Short`] || t[key].split('|')[0].replace(/,\s*$/, '')) : t[key];
+    const words = line(text).replace('{r}', `<b>${r1.format(s.rating)}</b>`).replace('{n}', n.format(s.count));
     return `<a class="rating" href="${href}">${ratingStars(s.rating, key)}<span>${words}</span></a>`;
   }).filter(Boolean);
   return chips.length ? `<div class="ratings">${chips.join('\n  ')}</div>` : '';
