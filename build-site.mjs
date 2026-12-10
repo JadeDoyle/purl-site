@@ -550,7 +550,10 @@ function shotPair(lang, key, fallbackAlt, hero = false) {
   const file = `${lang}_${key}.webp`;
   const darkFile = `${lang}_${key}_dark.webp`;
   const first = hero ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-  return `<span class="shot"><img class="img-light" src="${u('/assets/landing/' + file)}" alt="${escAttr(alt)}" ${first} /><img class="img-dark" src="${u('/assets/landing/' + darkFile)}" alt="" loading="lazy" aria-hidden="true" /></span>`;
+  // Both copies carry the alt: CSS hides one with display: none, which also
+  // takes it out of the accessibility tree, so the description is read once
+  // in either theme (the master's review, 2026-12-10).
+  return `<span class="shot"><img class="img-light" src="${u('/assets/landing/' + file)}" alt="${escAttr(alt)}" ${first} /><img class="img-dark" src="${u('/assets/landing/' + darkFile)}" alt="${escAttr(alt)}" loading="lazy" /></span>`;
 }
 // Which screenshot illustrates each landing feature, by index (structure
 // stays in code; the editable text lives in copy.json's landing.feat).
@@ -590,33 +593,75 @@ ${caps}
 // view; the script below plays the one on screen and pauses it when it
 // leaves. Reduced motion and data saver keep the poster, which is the
 // loop's first frame, so the page reads the same without motion.
+// WCAG 2.2.2 (the master's review, 2026-12-10): motion that starts by itself
+// and runs past 5 s needs a pause. Each loop carries a pause/play button at
+// the top of the phone, where an island would sit, reachable by keyboard and
+// labelled from copy.json (loop.pause, loop.play; the defaults below cover a
+// copy.json without them). A tap on the video toggles it too, and a loop the
+// visitor paused stays paused when it scrolls back into view. The button
+// ships hidden and the script shows it, so without the script there is no
+// dead control. Both theme copies carry the same label; CSS shows one.
 const LOOPS = new Set(['pdf-counters', 'pdf-tracker']);
-function loopPair(lang, key, fallbackAlt) {
-  const alt = COPY[lang].shotAlt?.[key] || fallbackAlt;
+const LOOP_WORDS = {
+  en: { pause: 'Pause the {name} video', play: 'Play the {name} video' },
+  no: { pause: 'Sett videoen {name} på pause', play: 'Spill av videoen {name}' },
+};
+function loopPair(lang, key, title) {
+  const alt = COPY[lang].shotAlt?.[key] || title;
+  const words = { ...LOOP_WORDS[lang], ...(COPY[lang].loop || {}) };
+  const say = (w) => escAttr(w.replace('{name}', title));
   const one = (dark) => {
     const base = u(`/assets/landing/loops/${lang}_${key}${dark ? '_dark' : ''}`);
-    const label = dark ? 'aria-hidden="true"' : `role="img" aria-label="${escAttr(alt)}"`;
-    return `<video class="${dark ? 'img-dark' : 'img-light'}" data-loop muted loop playsinline disablepictureinpicture preload="none" poster="${base}.webp" ${label}><source src="${base}.mp4" type="video/mp4" /></video>`;
+    return `<video class="${dark ? 'img-dark' : 'img-light'}" data-loop muted loop playsinline disablepictureinpicture preload="none" poster="${base}.webp" role="img" aria-label="${escAttr(alt)}"><source src="${base}.mp4" type="video/mp4" /></video>`;
   };
-  return `<span class="shot">${one(false)}${one(true)}</span>`;
+  const button = `<button type="button" class="loop-toggle is-paused" hidden aria-label="${say(words.play)}" data-pause="${say(words.pause)}" data-play="${say(words.play)}"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.5" y="2.5" width="3" height="11" rx="1" /><rect x="9.5" y="2.5" width="3" height="11" rx="1" /></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 2.9v10.2c0 .6.7 1 1.2.7l8-5.1c.5-.3.5-1.1 0-1.4l-8-5.1C5.7 1.9 5 2.3 5 2.9z" /></svg></button>`;
+  return `<span class="shot" data-loopbox>${one(false)}${one(true)}${button}</span>`;
 }
 const LOOP_SCRIPT = `
 <script>
 (function () {
-  var vids = [].slice.call(document.querySelectorAll('video[data-loop]'));
-  if (!vids.length || !('IntersectionObserver' in window)) return;
-  if (navigator.connection && navigator.connection.saveData) return;
+  var boxes = [].slice.call(document.querySelectorAll('[data-loopbox]'));
+  if (!boxes.length || window.purlLoops) return;
+  window.purlLoops = true;
   var still = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var auto = 'IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData);
+  function vids(box) { return [].slice.call(box.querySelectorAll('video')); }
+  function running(box) { return vids(box).some(function (v) { return !v.paused; }); }
+  function run(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function mark(box) {
+    var b = box.querySelector('.loop-toggle'), on = running(box);
+    b.classList.toggle('is-paused', !on);
+    b.setAttribute('aria-label', b.getAttribute(on ? 'data-pause' : 'data-play'));
+  }
+  function toggle(box) {
+    if (running(box)) {
+      box.setAttribute('data-held', '');
+      vids(box).forEach(function (v) { v.pause(); });
+    } else {
+      box.removeAttribute('data-held');
+      var shown = vids(box).filter(function (v) { return v.offsetParent !== null; });
+      run(shown[0] || vids(box)[0]);
+    }
+  }
+  boxes.forEach(function (box) {
+    var b = box.querySelector('.loop-toggle');
+    b.hidden = false;
+    b.addEventListener('click', function () { toggle(box); });
+    vids(box).forEach(function (v) {
+      v.addEventListener('click', function () { toggle(box); });
+      v.addEventListener('play', function () { mark(box); });
+      v.addEventListener('pause', function () { mark(box); });
+    });
+  });
+  if (!auto) return;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      var v = e.target;
-      if (e.isIntersecting && !(still && still.matches)) {
-        var p = v.play();
-        if (p && p.catch) p.catch(function () {});
-      } else if (!v.paused) v.pause();
+      var v = e.target, box = v.parentNode;
+      if (e.isIntersecting && !box.hasAttribute('data-held') && !(still && still.matches)) run(v);
+      else if (!v.paused) v.pause();
     });
   }, { threshold: 0.35 });
-  vids.forEach(function (v) { io.observe(v); });
+  boxes.forEach(function (box) { vids(box).forEach(function (v) { io.observe(v); }); });
 })();
 </script>`;
 
@@ -719,7 +764,7 @@ ${c.toolsGrid.items.map((it) => `    <figure class="toolcard">
   <p class="eyebrow">${line(c.ipad.eyebrow)}</p>
   <h2>${line(c.ipad.h2)}</h2>
   <p class="lsub">${line(c.ipad.sub)}</p>
-  <div class="ipadframe"><span class="shot"><img class="img-light" src="${u(`/assets/landing/${lang}_ipad.webp`)}" alt="${escAttr(COPY[lang].shotAlt?.ipad || plain(c.ipad.h2))}" loading="lazy" /><img class="img-dark" src="${u(`/assets/landing/${lang}_ipad_dark.webp`)}" alt="" loading="lazy" aria-hidden="true" /></span></div>
+  <div class="ipadframe"><span class="shot"><img class="img-light" src="${u(`/assets/landing/${lang}_ipad.webp`)}" alt="${escAttr(COPY[lang].shotAlt?.ipad || plain(c.ipad.h2))}" loading="lazy" /><img class="img-dark" src="${u(`/assets/landing/${lang}_ipad_dark.webp`)}" alt="${escAttr(COPY[lang].shotAlt?.ipad || plain(c.ipad.h2))}" loading="lazy" /></span></div>
 </section>
 
 <section class="plumband">

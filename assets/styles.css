@@ -475,6 +475,19 @@ body { overflow-x: clip; }
 .phoneframe video { display: block; width: 100%; height: auto; aspect-ratio: 640 / 1435; object-fit: cover; border-radius: 31px; background: #FBF8F5; }
 .fan .phoneframe video { border-radius: 11% / 5%; }
 :root[data-theme="dark"] .phoneframe video { background: #16121B; }
+.phoneframe video { cursor: pointer; }
+/* The loop's pause/play button (WCAG 2.2.2): a dark pill at the top of the
+   screen, where an island would sit between the clock and the battery. At
+   least 24 px tall at every width (WCAG 2.5.8). */
+.shot[data-loopbox] { position: relative; }
+.loop-toggle { position: absolute; top: 1.2%; left: 50%; transform: translateX(-50%); display: grid; place-items: center; height: max(24px, 4.4%); aspect-ratio: 1.8 / 1; padding: 0; border: 0; border-radius: 999px; background: rgba(24, 20, 30, .78); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .22), 0 2px 6px rgba(0, 0, 0, .22); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.loop-toggle[hidden] { display: none; }
+.loop-toggle svg { height: 48%; width: auto; fill: currentColor; }
+.loop-toggle .i-play, .loop-toggle.is-paused .i-pause { display: none; }
+.loop-toggle.is-paused .i-play { display: block; }
+.loop-toggle:hover { background: rgba(24, 20, 30, .92); }
+.loop-toggle:focus-visible { outline: 3px solid #7C5E9B; outline-offset: 2px; }
+:root[data-theme="dark"] .loop-toggle:focus-visible { outline-color: #CDB8EA; }
 .fan .phoneframe:nth-child(1) { margin-right: -7%; transform: rotate(-7deg) scale(.88); transform-origin: 50% 100%; }
 .fan .phoneframe:nth-child(2) { position: relative; z-index: 2; }
 .fan .phoneframe:nth-child(3) { margin-left: -7%; transform: rotate(7deg) scale(.88); transform-origin: 50% 100%; }
