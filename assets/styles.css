@@ -470,6 +470,11 @@ body { overflow-x: clip; }
 .fan { display: flex; justify-content: center; align-items: flex-end; max-width: 680px; margin: 0 auto; padding: 10px 0 20px; }
 .fan .phoneframe { flex: none; width: 36%; padding: 1.2%; border-radius: 13% / 6%; box-shadow: 0 20px 44px rgba(44, 38, 48, .2); }
 .fan .phoneframe img { aspect-ratio: 640 / 1435; border-radius: 11% / 5%; }
+/* Demo loops (ruling 913): a video in place of the still, the same size
+   and corners; the poster is its first frame. */
+.phoneframe video { display: block; width: 100%; height: auto; aspect-ratio: 640 / 1435; object-fit: cover; border-radius: 31px; background: #FBF8F5; }
+.fan .phoneframe video { border-radius: 11% / 5%; }
+:root[data-theme="dark"] .phoneframe video { background: #16121B; }
 .fan .phoneframe:nth-child(1) { margin-right: -7%; transform: rotate(-7deg) scale(.88); transform-origin: 50% 100%; }
 .fan .phoneframe:nth-child(2) { position: relative; z-index: 2; }
 .fan .phoneframe:nth-child(3) { margin-left: -7%; transform: rotate(7deg) scale(.88); transform-origin: 50% 100%; }

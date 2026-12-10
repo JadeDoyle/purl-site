@@ -567,8 +567,9 @@ const FEAT_IMGS = ['patterns', 'projects', 'library'];
 // front. The compact tools grid after the bands takes its screenshot keys
 // from copy.json the same way (landing.toolsGrid.items[].img).
 function fanBand(lang, band) {
-  const phones = band.items.map((it) => `    <div class="phoneframe">${shotPair(lang, it.img, plain(it.title))}</div>`).join('\n');
+  const phones = band.items.map((it) => `    <div class="phoneframe">${LOOPS.has(it.img) ? loopPair(lang, it.img, plain(it.title)) : shotPair(lang, it.img, plain(it.title))}</div>`).join('\n');
   const caps = band.items.map((it) => `    <li><b>${line(it.title)}</b><span>${line(it.desc)}</span></li>`).join('\n');
+  const loops = band.items.some((it) => LOOPS.has(it.img));
   return `<section class="fanband">
   <p class="eyebrow">${line(band.eyebrow)}</p>
   <h2>${line(band.h2)}</h2>
@@ -579,8 +580,45 @@ ${phones}
   <ul class="fancaps">
 ${caps}
   </ul>
-</section>`;
+</section>${loops ? LOOP_SCRIPT : ''}`;
 }
+
+// Demo loops (ruling 913, step 3): short screen recordings of the app in
+// place of a still, for the screenshot keys listed here. Files live in
+// assets/landing/loops/ as <lang>_<key>[_dark].mp4, each with a poster of
+// its first frame (.webp). Nothing downloads until the phone scrolls into
+// view; the script below plays the one on screen and pauses it when it
+// leaves. Reduced motion and data saver keep the poster, which is the
+// loop's first frame, so the page reads the same without motion.
+const LOOPS = new Set(['pdf-counters', 'pdf-tracker']);
+function loopPair(lang, key, fallbackAlt) {
+  const alt = COPY[lang].shotAlt?.[key] || fallbackAlt;
+  const one = (dark) => {
+    const base = u(`/assets/landing/loops/${lang}_${key}${dark ? '_dark' : ''}`);
+    const label = dark ? 'aria-hidden="true"' : `role="img" aria-label="${escAttr(alt)}"`;
+    return `<video class="${dark ? 'img-dark' : 'img-light'}" data-loop muted loop playsinline disablepictureinpicture preload="none" poster="${base}.webp" ${label}><source src="${base}.mp4" type="video/mp4" /></video>`;
+  };
+  return `<span class="shot">${one(false)}${one(true)}</span>`;
+}
+const LOOP_SCRIPT = `
+<script>
+(function () {
+  var vids = [].slice.call(document.querySelectorAll('video[data-loop]'));
+  if (!vids.length || !('IntersectionObserver' in window)) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+  var still = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting && !(still && still.matches)) {
+        var p = v.play();
+        if (p && p.catch) p.catch(function () {});
+      } else if (!v.paused) v.pause();
+    });
+  }, { threshold: 0.35 });
+  vids.forEach(function (v) { io.observe(v); });
+})();
+</script>`;
 
 // The "120 knitters and crocheters used Purl in the last 24 hours" line (2026-10-17). The
 // page is static, so the number arrives on load: the editor server answers
