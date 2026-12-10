@@ -328,7 +328,13 @@ p, li { text-wrap: pretty; }
 .lsub { color: var(--muted); font-size: 18px; line-height: 1.55; margin: 0 0 20px; max-width: 460px; }
 .lhero .btn-row { justify-content: flex-start; margin: 0 0 6px; }
 .hero-note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
-/* "120 knitters used Purl in the last 24 hours": filled in on load, hidden
+/* Store ratings (ruling 913): one badge per store, each its own figure. */
+.ratings { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 10px 0 4px; }
+.rating { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.rating b { color: var(--text); font-weight: 700; }
+.rating:hover span { text-decoration: underline; }
+.rating .stars { flex: none; width: 88px; height: 16px; color: var(--star, #D99A1E); }
+/* "120 knitters and crocheters used Purl in the last 24 hours": filled in on load, hidden
    until then and whenever there is no number. Hidden keeps its line, so the
    hero text does not move when the number arrives; it fades in instead. */
 .live-count { display: flex; align-items: center; gap: 9px; margin: 14px 0 0; min-height: 1.6em; font-size: 14px; font-weight: 600; color: var(--text); transition: opacity .4s ease-out; }
@@ -452,7 +458,13 @@ p, li { text-wrap: pretty; }
   .lhero-text h1 { font-size: 32px; }
   .lhero .btn-row { justify-content: center; }
   .lhero-text { text-align: center; }
-  .live-count { justify-content: center; }
+  /* Centred, a wrapped line keeps its dot or its stars beside the first
+     words, instead of a flex row pushing them to the edge. */
+  .live-count, .live-count[hidden] { display: block; }
+  .live-dot { display: inline-block; vertical-align: 0.05em; margin-right: 9px; }
+  .lhero .ratings { justify-content: center; }
+  .rating { display: block; }
+  .rating .stars { display: inline-block; vertical-align: -0.2em; margin-right: 8px; }
   .lhero-text .eyebrow { margin-top: 4px; }
   .lsub { margin-left: auto; margin-right: auto; }
   .pillars { grid-template-columns: 1fr; }

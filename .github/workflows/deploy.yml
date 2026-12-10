@@ -27,6 +27,8 @@ on:
       - build-site.mjs
       - assets/styles.css
       - logo.png
+      - data/**
+      - assets/landing/**
       - package.json
       - .github/workflows/deploy.yml
   schedule:

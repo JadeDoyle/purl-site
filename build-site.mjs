@@ -41,7 +41,7 @@ const SITE = {
   feedbackForm: 'https://docs.google.com/forms/d/e/1FAIpQLSdXgzhbJAsj0Zkr3Qrj4zyk_lO9kETwUbGvxIWLFSstn9p4lw/viewform',
   email: 'contact@purl.no',
   year: 2026,
-  // The landing's "knitters used Purl" line reads { count, window } from here
+  // The landing's "knitters and crocheters used Purl" line reads { count, window } from here
   // (the editor server, tools/catalogue-editor/liveCount.js in the app repo).
   liveCountUrl: 'https://editor.hbc3.no/api/public/active',
   // Every page tells the editor server it was visited (tools/catalogue-editor/
@@ -53,6 +53,66 @@ const SITE = {
 // Safari on iPhone and iPad renders an install banner from this. The id is
 // derived from the store URL above so there is only one place to change it.
 const APPLE_APP_ID = SITE.appStoreUrl.match(/id(\d+)/)[1];
+
+// Store ratings under the store buttons (Purl ruling 913, 2026-12-10): one
+// badge per store, each with that store's own figure, never one average for
+// both. data/store-ratings.json holds them. The App Store figure is per
+// country, so the build reads Apple's public lookup for the country named
+// there and keeps the last good answer in the file when the request fails
+// (CI commits the file with the pages). Google Play has no public rating API,
+// so its figure is copied by hand, with the date it was read. A store that
+// shows no rating (null) or too few (under minCount) gets no badge.
+const RATINGS_FILE = join(HERE, 'data', 'store-ratings.json');
+let RATINGS = null;
+async function loadRatings() {
+  RATINGS = JSON.parse(readFileSync(RATINGS_FILE, 'utf8'));
+  const a = RATINGS.appStore;
+  try {
+    const r = await fetch(`https://itunes.apple.com/lookup?id=${APPLE_APP_ID}&country=${a.country}`, { signal: AbortSignal.timeout(8000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const app = (await r.json()).results?.[0];
+    const rating = app?.averageUserRating;
+    const count = app?.userRatingCount;
+    if (typeof rating !== 'number' || typeof count !== 'number') throw new Error('no rating in the answer');
+    // Written only when the figure moves, so the hourly CI build does not
+    // commit a new date every hour.
+    if (rating !== a.rating || count !== a.count) {
+      Object.assign(a, { rating, count, read: new Date().toISOString().slice(0, 10) });
+      writeFileSync(RATINGS_FILE, JSON.stringify(RATINGS, null, 2) + '\n', 'utf8');
+    }
+  } catch (e) {
+    console.warn(`App Store rating not read (${e.message}): keeping ${a.rating} from ${a.count} ratings, read ${a.read}.`);
+  }
+}
+// Five stars filled to the rating, as a picture only: the words beside it
+// carry the figure for a screen reader.
+const STAR_PTS = (cx) => Array.from({ length: 10 }, (_, i) => {
+  const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+  const rad = i % 2 ? 3.3 : 8;
+  return `${(cx + rad * Math.cos(ang)).toFixed(2)},${(8.4 + rad * Math.sin(ang)).toFixed(2)}`;
+}).join(' ');
+function ratingStars(rating, id) {
+  const pct = Math.max(0, Math.min(100, (rating / 5) * 100)).toFixed(1);
+  const polys = [0, 1, 2, 3, 4].map((i) => `<polygon points="${STAR_PTS(8 + i * 18)}" />`).join('');
+  return `<svg class="stars" viewBox="0 0 88 16" aria-hidden="true" focusable="false"><defs><linearGradient id="rs-${id}" x1="0" x2="88" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="${pct}%" stop-color="currentColor" /><stop offset="${pct}%" stop-color="currentColor" stop-opacity="0.25" /></linearGradient></defs><g fill="url(#rs-${id})">${polys}</g></svg>`;
+}
+// The badges' words come from copy.json (store.rating.appStore and .play,
+// {r} the rating, {n} how many). No words there, no badges.
+function ratingRow(lang) {
+  const t = COPY[lang].store?.rating;
+  if (!t || !RATINGS) return '';
+  const loc = lang === 'no' ? 'nb-NO' : 'en-GB';
+  const r1 = new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const n = new Intl.NumberFormat(loc);
+  const min = RATINGS.minCount || 1;
+  const chips = [['appStore', SITE.appStoreUrl], ['play', SITE.playUrl]].map(([key, href]) => {
+    const s = RATINGS[key];
+    if (!s || typeof s.rating !== 'number' || !(s.count >= min) || !t[key]) return '';
+    const words = line(t[key]).replace('{r}', `<b>${r1.format(s.rating)}</b>`).replace('{n}', n.format(s.count));
+    return `<a class="rating" href="${href}">${ratingStars(s.rating, key)}<span>${words}</span></a>`;
+  }).filter(Boolean);
+  return chips.length ? `<div class="ratings">${chips.join('\n  ')}</div>` : '';
+}
 
 // JSON-LD is embedded in a <script>, so "</script>" inside any string value
 // would end the element early. Escaping "<" as \u003c is the standard guard
@@ -495,7 +555,7 @@ ${caps}
 </section>`;
 }
 
-// The "120 knitters used Purl in the last 24 hours" line (2026-10-17). The
+// The "120 knitters and crocheters used Purl in the last 24 hours" line (2026-10-17). The
 // page is static, so the number arrives on load: the editor server answers
 // { count, window }, with a window of 24h, 48h, 7d or 30d (the shortest that
 // reaches 100), or nulls under 100. The line ships hidden and stays hidden on
@@ -553,6 +613,7 @@ ${points}
     <h1>${line(h.h1)}</h1>
     <p class="lsub">${line(h.sub)}</p>
     ${downloadRow(lang)}
+    ${ratingRow(lang)}
     <p class="hero-note">${line(h.note)}</p>
     ${liveLine(lang)}
   </div>
@@ -1676,6 +1737,7 @@ function copyWellKnown() {
 // --- run -----------------------------------------------------------------
 async function main() {
   if (!existsSync(PURL)) { console.error(`Sibling Purl repo not found at ${PURL}`); process.exit(1); }
+  await loadRatings();
   copyShots();
   copyWellKnown();
 

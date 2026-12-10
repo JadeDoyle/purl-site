@@ -54,6 +54,16 @@ new app release), then push so GitHub Pages redeploys. Or let CI do it (below).
 Style rules, matching the app: no em dashes and no emojis in any output. The
 Norwegian legal text (`*.no.md`) is a first pass, pending a review by Helene.
 
+### Store ratings
+
+The landing shows one rating badge per store, each with that store's own
+figure, from `data/store-ratings.json`. Every build reads the App Store figure
+for Norway from Apple's public lookup and writes it there only when it moves;
+a failed read keeps the last good value. Google Play has no public rating API:
+copy what the Play listing shows into the `play` block by hand, with the date.
+While Play shows no rating, `rating` stays `null` and that badge is left out.
+The badge words are `store.rating` in the Purl repo's `docs/site/copy.json`.
+
 ## Automatic deploy (GitHub Actions)
 
 `.github/workflows/deploy.yml` rebuilds the site and commits the regenerated

@@ -1,0 +1,16 @@
+{
+  "_readme": "Store ratings shown under the store buttons on the landing page, one badge per store, each with that store's own figure. appStore is written by build-site.mjs: every build reads Apple's public lookup for the country named here and keeps the last good answer in this block when the request fails, so do not edit it by hand. play is kept by hand, because Google Play has no public rating API: copy the figure Play shows on the app's page (store listing, Norway) and set checked to the date you looked. rating null means the store shows no rating, and the badge is left out. A badge also needs at least minCount ratings.",
+  "minCount": 5,
+  "appStore": {
+    "country": "no",
+    "rating": 5,
+    "count": 12,
+    "read": "2026-12-10"
+  },
+  "play": {
+    "rating": null,
+    "count": null,
+    "checked": "2026-12-10",
+    "note": "Play's listing shows 100+ downloads and no rating yet."
+  }
+}
