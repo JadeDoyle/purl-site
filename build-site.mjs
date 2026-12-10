@@ -600,15 +600,22 @@ function liveLine(lang) {
   if (!el || !window.fetch || !window.JSON) return;
   var lines;
   try { lines = JSON.parse(el.getAttribute('data-lines')); } catch (e) { return; }
+  // No number: the line leaves the hero's proof box, and the box goes too
+  // when the rating is not there either, so no empty glass is left behind.
+  function drop() {
+    var box = el.parentNode;
+    if (box) box.removeChild(el);
+    if (box && box.className === 'proof' && !box.children.length) box.parentNode.removeChild(box);
+  }
   fetch(el.getAttribute('data-src'), { credentials: 'omit' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      if (!d || typeof d.count !== 'number' || !(d.count > 0) || !lines[d.window]) return;
+      if (!d || typeof d.count !== 'number' || !(d.count > 0) || !lines[d.window]) return drop();
       var n = d.count.toLocaleString(${JSON.stringify(COPY[lang].htmlLang)});
       el.innerHTML = '<span class="live-dot" aria-hidden="true"></span><span>' + lines[d.window].replace('{n}', n) + '</span>';
       el.hidden = false;
     })
-    .catch(function () {});
+    .catch(drop);
 })();
 </script>`;
 }
@@ -640,9 +647,8 @@ ${points}
     <h1>${line(h.h1)}</h1>
     <p class="lsub">${line(h.sub)}</p>
     ${downloadRow(lang, instagramButton(lang))}
-    ${ratingRow(lang)}
-    <p class="hero-note">${line(h.note)}</p>
-    ${liveLine(lang)}
+    <div class="proof">${ratingRow(lang)}
+    ${liveLine(lang)}</div>
   </div>
   <div class="lhero-shot"><div class="phoneframe">${shotPair(lang, 'stash', plain(h.h1), true)}</div></div>
 </section>
