@@ -331,6 +331,25 @@ p, li { text-wrap: pretty; }
 .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--primary); margin: 0 0 6px; }
 .lhero { display: flex; align-items: center; gap: 44px; padding: 26px 0 20px; }
 .lhero-text { flex: 1.15; }
+/* The hero's "Dawn" background (Purl ruling 913, the maintainer's pick of
+   2026-12-10): lavender to peach across the full window width, from the
+   header down, fading into the page at the bottom. A layer behind the hero
+   reaches out to the window edges; body clips the overflow so it never
+   scrolls sideways (clip, not hidden, keeps the sticky header working). */
+body { overflow-x: clip; }
+.lhero { position: relative; isolation: isolate; }
+.lhero::before {
+  content: ''; position: absolute; z-index: -1;
+  top: -40px; bottom: -28px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  background:
+    linear-gradient(to bottom, rgba(251,248,245,0) 72%, var(--bg) 100%),
+    linear-gradient(115deg, #E9DCF5 0%, #F4E3EE 45%, #FBE5DA 80%, #FCEFE3 100%);
+}
+:root[data-theme="dark"] .lhero::before {
+  background:
+    linear-gradient(to bottom, rgba(26,22,32,0) 72%, var(--bg) 100%),
+    linear-gradient(115deg, #2C2140 0%, #2E2233 45%, #36262A 80%, #2A2124 100%);
+}
 .lhero-text h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; margin: 6px 0 14px; }
 .lsub { color: var(--muted); font-size: 18px; line-height: 1.55; margin: 0 0 20px; max-width: 460px; }
 .lhero .btn-row { justify-content: flex-start; margin: 0 0 6px; }
@@ -495,6 +514,7 @@ p, li { text-wrap: pretty; }
   .theme-moon { width: 32px; height: 32px; margin-left: 3px; }
   .lang { flex: none; margin-left: 3px; padding: 5px 8px; font-size: 12px; }
   .wrap { padding: 30px 18px 52px; }
+  .lhero::before { top: -30px; }
 }
 
 @media (max-width: 374px) {
