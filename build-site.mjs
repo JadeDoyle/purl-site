@@ -101,8 +101,17 @@ function ratingStars(rating, id) {
 }
 // The badges' words come from copy.json (store.rating.appStore and .play,
 // {r} the rating, {n} how many). No words there, no badges.
+// The badge words until the Purl repo's copy.json carries store.rating (the
+// same words, on the site-refresh branch there), so the badge can ship from
+// this repo alone (the maintainer, 2026-12-10: "the rating can go live").
+const RATING_WORDS = {
+  en: { appStore: '{r} on the App Store in Norway,|from {n} ratings', play: '{r} on Google Play,|from {n} ratings',
+    appStoreShort: '{r} on the App Store in Norway', playShort: '{r} on Google Play' },
+  no: { appStore: '{r} i App Store i Norge,|fra {n} vurderinger', play: '{r} på Google Play,|fra {n} vurderinger',
+    appStoreShort: '{r} i App Store i Norge', playShort: '{r} på Google Play' },
+};
 function ratingRow(lang) {
-  const t = COPY[lang].store?.rating;
+  const t = COPY[lang].store?.rating || RATING_WORDS[lang];
   if (!t || !RATINGS) return '';
   const loc = lang === 'no' ? 'nb-NO' : 'en-GB';
   const r1 = new Intl.NumberFormat(loc, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
