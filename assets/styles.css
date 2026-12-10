@@ -121,6 +121,13 @@ a { color: var(--primary); }
 .btn-store { text-align: left; }
 .btn-store .store-line { display: flex; flex-direction: column; line-height: 1.2; }
 .store-top { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+/* The landing's Instagram button: Meta's glyph files as they are, the black
+   one in light and the white one in dark (never recoloured). */
+.btn-insta { gap: 10px; }
+.btn-insta img { display: block; width: 29px; height: 29px; flex: none; }
+.btn-insta .ig-dark { display: none; }
+:root[data-theme="dark"] .btn-insta .ig-light { display: none; }
+:root[data-theme="dark"] .btn-insta .ig-dark { display: block; }
 
 /* Resource cards ---------------------------------------------------------- */
 .cards { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
