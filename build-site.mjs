@@ -40,6 +40,9 @@ const SITE = {
   appStoreUrl: 'https://apps.apple.com/no/app/purl/id6788513793',
   feedbackForm: 'https://docs.google.com/forms/d/e/1FAIpQLSdXgzhbJAsj0Zkr3Qrj4zyk_lO9kETwUbGvxIWLFSstn9p4lw/viewform',
   email: 'contact@purl.no',
+  // Purl's Instagram, a button beside the store buttons on the landing hero
+  // (the maintainer, 2026-12-10, placement A).
+  instagram: 'https://www.instagram.com/purl.no/',
   year: 2026,
   // The landing's "knitters and crocheters used Purl" line reads { count, window } from here
   // (the editor server, tools/catalogue-editor/liveCount.js in the app repo).
@@ -499,12 +502,22 @@ function mdPage({ lang, pageKey, path, srcMd, title, description }) {
 }
 
 // --- landing -------------------------------------------------------------
-function downloadRow(lang) {
+function downloadRow(lang, extra = '') {
   const s = COPY[lang].store;
   return `<div class="btn-row">
   <a class="btn btn-primary btn-store" href="${SITE.appStoreUrl}"><span class="store-line"><span class="store-top">${s.get}</span>App Store</span></a>
-  <a class="btn btn-primary btn-store" href="${SITE.playUrl}"><span class="store-line"><span class="store-top">${s.get}</span>Google Play</span></a>
+  <a class="btn btn-primary btn-store" href="${SITE.playUrl}"><span class="store-line"><span class="store-top">${s.get}</span>Google Play</span></a>${extra}
 </div>`;
+}
+// The landing hero's Instagram button, in the quieter outline style so the
+// store buttons stay the main action. The glyph is Meta's own file, unaltered
+// (assets/instagram, from Meta's brand pack, 2023): black in light, white in
+// dark, as Meta allows. Its words fall back to these until copy.json carries
+// store.follow, so this ships without an app-repo change.
+function instagramButton(lang) {
+  const top = COPY[lang].store.follow || (lang === 'no' ? 'Følg på' : 'Follow on');
+  return `
+  <a class="btn btn-store btn-insta" href="${SITE.instagram}" target="_blank" rel="noopener"><img class="ig-light" src="${u('/assets/instagram/Instagram_Glyph_Black.svg')}" alt="" width="29" height="29" /><img class="ig-dark" src="${u('/assets/instagram/Instagram_Glyph_White.svg')}" alt="" width="29" height="29" /><span class="store-line"><span class="store-top">${esc(top)}</span>Instagram</span></a>`;
 }
 // A screenshot pair: the light image shows by default, CSS flips to the dark
 // one together with the palette. Files live in assets/landing/ (committed
@@ -612,7 +625,7 @@ ${points}
     <p class="eyebrow">${line(h.eyebrow)}</p>
     <h1>${line(h.h1)}</h1>
     <p class="lsub">${line(h.sub)}</p>
-    ${downloadRow(lang)}
+    ${downloadRow(lang, instagramButton(lang))}
     ${ratingRow(lang)}
     <p class="hero-note">${line(h.note)}</p>
     ${liveLine(lang)}
