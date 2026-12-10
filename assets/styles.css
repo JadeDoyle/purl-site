@@ -741,3 +741,32 @@ body { overflow-x: clip; }
 /* Without JavaScript the search and the drawer cannot work; the page list
    beside the text and the one at the foot still do. */
 :root:not([data-theme]) .gn-search, :root:not([data-theme]) .gn-cbtn { display: none; }
+
+/* Glass carried down the landing (the maintainer, 2026-12-10, "carry it
+   down"): glass cards under soft washes and glows in the Dawn colours. Last
+   in the file so it wins over the plain card rules above. */
+.pillars, .toolsband, .ipadband { position: relative; isolation: isolate; }
+.pillars::before, .toolsband::before, .ipadband::before {
+  content: ''; position: absolute; z-index: -1;
+  top: -36px; bottom: -36px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+}
+.pillars::before, .ipadband::before { background: linear-gradient(to bottom, rgba(251,248,245,0), rgba(233,220,245,.55) 35%, rgba(251,229,218,.5) 70%, rgba(251,248,245,0)); }
+:root[data-theme="dark"] .pillars::before, :root[data-theme="dark"] .ipadband::before { background: linear-gradient(to bottom, rgba(26,22,32,0), rgba(60,44,84,.55) 35%, rgba(70,44,40,.45) 70%, rgba(26,22,32,0)); }
+.toolsband::before { background: radial-gradient(ellipse 50% 60% at 25% 40%, rgba(184,150,228,.40), rgba(184,150,228,0)), radial-gradient(ellipse 50% 60% at 75% 65%, rgba(250,184,150,.40), rgba(250,184,150,0)); }
+:root[data-theme="dark"] .toolsband::before { background: radial-gradient(ellipse 50% 60% at 25% 40%, rgba(124,94,155,.40), rgba(124,94,155,0)), radial-gradient(ellipse 50% 60% at 75% 65%, rgba(160,92,70,.30), rgba(160,92,70,0)); }
+.pillar, .toolcard, .cards li a {
+  background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi); border-radius: 20px;
+}
+.toolcard { padding: 14px; }
+/* A glow behind each feature's phone: lavender, then peach, alternating. */
+.lfeature-shot { position: relative; isolation: isolate; }
+.lfeature-shot::before { content: ''; position: absolute; z-index: -1; inset: -14% -28%; background: radial-gradient(closest-side, rgba(184,150,228,.5), rgba(184,150,228,0)); }
+.lfeature:not(.lfeature-rev) .lfeature-shot::before { background: radial-gradient(closest-side, rgba(250,184,150,.5), rgba(250,184,150,0)); }
+:root[data-theme="dark"] .lfeature-shot::before { background: radial-gradient(closest-side, rgba(124,94,155,.45), rgba(124,94,155,0)); }
+:root[data-theme="dark"] .lfeature:not(.lfeature-rev) .lfeature-shot::before { background: radial-gradient(closest-side, rgba(160,92,70,.35), rgba(160,92,70,0)); }
+.plumband {
+  background: radial-gradient(circle at 15% 20%, rgba(184,150,228,.45), rgba(184,150,228,0) 40%), radial-gradient(circle at 85% 85%, rgba(250,184,150,.35), rgba(250,184,150,0) 40%), linear-gradient(160deg, #5E4478, #7C5E9B);
+  border-radius: 28px; box-shadow: 0 18px 48px rgba(94,68,120,.22), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.plumband .plumband-btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 8px 20px rgba(40,20,60,.25); }
