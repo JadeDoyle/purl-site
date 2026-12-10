@@ -47,8 +47,7 @@
   <a class="btn btn-primary btn-store" href="https://play.google.com/store/apps/details?id=no.purl.app"><span class="store-line"><span class="store-top">Last ned på</span>Google Play</span></a>
   <a class="btn btn-store btn-insta" href="https://www.instagram.com/purl.no/" target="_blank" rel="noopener"><img class="ig-light" src="/assets/instagram/Instagram_Glyph_Black.svg" alt="" width="29" height="29" /><img class="ig-dark" src="/assets/instagram/Instagram_Glyph_White.svg" alt="" width="29" height="29" /><span class="store-line"><span class="store-top">Følg på</span>Instagram</span></a>
 </div>
-    <div class="ratings"><a class="rating" href="https://apps.apple.com/no/app/purl/id6788513793"><svg class="stars" viewBox="0 0 88 16" aria-hidden="true" focusable="false"><defs><linearGradient id="rs-appStore" x1="0" x2="88" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="100.0%" stop-color="currentColor" /><stop offset="100.0%" stop-color="currentColor" stop-opacity="0.25" /></linearGradient></defs><g fill="url(#rs-appStore)"><polygon points="8.00,0.40 9.94,5.73 15.61,5.93 11.14,9.42 12.70,14.87 8.00,11.70 3.30,14.87 4.86,9.42 0.39,5.93 6.06,5.73" /><polygon points="26.00,0.40 27.94,5.73 33.61,5.93 29.14,9.42 30.70,14.87 26.00,11.70 21.30,14.87 22.86,9.42 18.39,5.93 24.06,5.73" /><polygon points="44.00,0.40 45.94,5.73 51.61,5.93 47.14,9.42 48.70,14.87 44.00,11.70 39.30,14.87 40.86,9.42 36.39,5.93 42.06,5.73" /><polygon points="62.00,0.40 63.94,5.73 69.61,5.93 65.14,9.42 66.70,14.87 62.00,11.70 57.30,14.87 58.86,9.42 54.39,5.93 60.06,5.73" /><polygon points="80.00,0.40 81.94,5.73 87.61,5.93 83.14,9.42 84.70,14.87 80.00,11.70 75.30,14.87 76.86,9.42 72.39,5.93 78.06,5.73" /></g></svg><span><b>5,0</b> i App Store i Norge</span></a></div>
-    <p class="hero-note"><span class="ph">For iPhone, iPad og Android.</span> <span class="ph">Ingen konto.</span></p>
+    <div class="proof"><div class="ratings"><a class="rating" href="https://apps.apple.com/no/app/purl/id6788513793"><svg class="stars" viewBox="0 0 88 16" aria-hidden="true" focusable="false"><defs><linearGradient id="rs-appStore" x1="0" x2="88" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="100.0%" stop-color="currentColor" /><stop offset="100.0%" stop-color="currentColor" stop-opacity="0.25" /></linearGradient></defs><g fill="url(#rs-appStore)"><polygon points="8.00,0.40 9.94,5.73 15.61,5.93 11.14,9.42 12.70,14.87 8.00,11.70 3.30,14.87 4.86,9.42 0.39,5.93 6.06,5.73" /><polygon points="26.00,0.40 27.94,5.73 33.61,5.93 29.14,9.42 30.70,14.87 26.00,11.70 21.30,14.87 22.86,9.42 18.39,5.93 24.06,5.73" /><polygon points="44.00,0.40 45.94,5.73 51.61,5.93 47.14,9.42 48.70,14.87 44.00,11.70 39.30,14.87 40.86,9.42 36.39,5.93 42.06,5.73" /><polygon points="62.00,0.40 63.94,5.73 69.61,5.93 65.14,9.42 66.70,14.87 62.00,11.70 57.30,14.87 58.86,9.42 54.39,5.93 60.06,5.73" /><polygon points="80.00,0.40 81.94,5.73 87.61,5.93 83.14,9.42 84.70,14.87 80.00,11.70 75.30,14.87 76.86,9.42 72.39,5.93 78.06,5.73" /></g></svg><span><b>5,0</b> i App Store i Norge</span></a></div>
     <p class="live-count" id="live-count" hidden data-src="https://editor.hbc3.no/api/public/active" data-lines="{&quot;24h&quot;:&quot;&lt;span class=\&quot;ph\&quot;&gt;{n} strikkere brukte Purl&lt;/span&gt; &lt;span class=\&quot;ph\&quot;&gt;det siste døgnet&lt;/span&gt;&quot;,&quot;48h&quot;:&quot;&lt;span class=\&quot;ph\&quot;&gt;{n} strikkere brukte Purl&lt;/span&gt; &lt;span class=\&quot;ph\&quot;&gt;de siste 48 timene&lt;/span&gt;&quot;,&quot;7d&quot;:&quot;&lt;span class=\&quot;ph\&quot;&gt;{n} strikkere brukte Purl&lt;/span&gt; &lt;span class=\&quot;ph\&quot;&gt;den siste uka&lt;/span&gt;&quot;,&quot;30d&quot;:&quot;&lt;span class=\&quot;ph\&quot;&gt;{n} strikkere brukte Purl&lt;/span&gt; &lt;span class=\&quot;ph\&quot;&gt;de siste 30 dagene&lt;/span&gt;&quot;}"></p>
     <script>
 (function () {
@@ -56,17 +55,24 @@
   if (!el || !window.fetch || !window.JSON) return;
   var lines;
   try { lines = JSON.parse(el.getAttribute('data-lines')); } catch (e) { return; }
+  // No number: the line leaves the hero's proof box, and the box goes too
+  // when the rating is not there either, so no empty glass is left behind.
+  function drop() {
+    var box = el.parentNode;
+    if (box) box.removeChild(el);
+    if (box && box.className === 'proof' && !box.children.length) box.parentNode.removeChild(box);
+  }
   fetch(el.getAttribute('data-src'), { credentials: 'omit' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
-      if (!d || typeof d.count !== 'number' || !(d.count > 0) || !lines[d.window]) return;
+      if (!d || typeof d.count !== 'number' || !(d.count > 0) || !lines[d.window]) return drop();
       var n = d.count.toLocaleString("no");
       el.innerHTML = '<span class="live-dot" aria-hidden="true"></span><span>' + lines[d.window].replace('{n}', n) + '</span>';
       el.hidden = false;
     })
-    .catch(function () {});
+    .catch(drop);
 })();
-</script>
+</script></div>
   </div>
   <div class="lhero-shot"><div class="phoneframe"><span class="shot"><img class="img-light" src="/assets/landing/no_stash.webp" alt="Stash-skjermen i Purl: totaler i gram og meter, så hvert garn med produsent, en rad med fargene og antall nøster, og ett garn åpnet med sine to farger etter nummer og navn, med fargeparti" loading="eager" fetchpriority="high" /><img class="img-dark" src="/assets/landing/no_stash_dark.webp" alt="" loading="lazy" aria-hidden="true" /></span></div></div>
 </section>
