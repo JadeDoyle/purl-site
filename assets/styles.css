@@ -547,7 +547,8 @@ body { overflow-x: clip; }
   .lhero-text { text-align: center; }
   /* Centred, a wrapped line keeps its dot or its stars beside the first
      words, instead of a flex row pushing them to the edge. */
-  .live-count, .live-count[hidden] { display: block; }
+  .live-count, .live-count[hidden],
+  .lhero .live-count, .lhero .live-count[hidden] { display: block; }
   .live-dot { display: inline-block; vertical-align: 0.05em; margin-right: 9px; }
   .lhero .ratings { justify-content: center; }
   .rating { display: block; }
