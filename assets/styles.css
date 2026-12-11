@@ -569,7 +569,11 @@ body { overflow-x: clip; }
 :root[data-theme="dark"] .shot .img-light { display: none; }
 :root[data-theme="dark"] .shot .img-dark { display: block; }
 @media (max-width: 760px) {
-  .lhero-text { padding: 24px 18px; }
+  /* Concentric corners: the proof box spans the card here, so it sits the same
+     19px (18 padding + 1 edge) from the card's side and bottom, and its radius
+     is the card's 28 minus that gap. */
+  .lhero-text { padding: 24px 18px 18px; }
+  .lhero .proof { border-radius: 9px; }
   .lhero .live-count { margin-left: auto; margin-right: auto; }
   .lhero { flex-direction: column; padding-top: 12px; }
   .lhero-text h1 { font-size: 32px; }
