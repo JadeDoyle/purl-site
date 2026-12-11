@@ -67,6 +67,19 @@ shows the stars and the score but not the count; the count appears by itself
 once the store passes it.
 The badge words are `store.rating` in the Purl repo's `docs/site/copy.json`.
 
+## Staging, before a push
+
+`npm run staging` (with `PURL_DIR` at the Purl checkout) builds the site from
+this checkout's HEAD against Purl's local `main`, so everything waiting for a
+push is in, and serves it at https://editor.hbc3.no/preview/staging/ behind the
+editor's login (ruling 936, 2026-12-11). It is never indexed: the login, a
+noindex header and meta tag on every page, and a robots.txt that refuses all.
+A thin "Staging" banner and badge mark every page, and the visit counter is
+left out. Run it after every held change, then send the link with the go
+question. `staging.mjs` says how it works; `--no-upload` stops before the
+upload. The Professional web demo does not run there (its bundle keeps root
+paths).
+
 ## Automatic deploy (GitHub Actions)
 
 `.github/workflows/deploy.yml` rebuilds the site and commits the regenerated
