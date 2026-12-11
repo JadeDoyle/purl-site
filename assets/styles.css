@@ -114,7 +114,7 @@ a { color: var(--primary); }
 /* The "Get it on" top line is a span (not <small>), so it needs its own light
    colour on the plum primary button, or var(--muted) leaves it near-invisible
    in light mode. Plum is the primary background in both themes, so one rule. */
-.btn-primary .store-top { color: rgba(255,255,255,0.85); }
+.btn-primary .store-top { color: rgba(255,255,255,0.92); }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn:hover { border-color: var(--primary); }
 .btn-disabled { opacity: 0.55; cursor: default; pointer-events: none; }
@@ -368,12 +368,16 @@ body { overflow-x: clip; }
   --glass-edge: rgba(255,255,255,.72); --glass-hi: rgba(255,255,255,.85);
   --glass-shadow: 0 18px 48px rgba(94,68,120,.16);
   --glass-blur: blur(20px) saturate(160%);
-  --glass-plum: rgba(124,94,155,.84); --glass-plum-hover: rgba(94,68,120,.9);
+  /* Deep plum in light mode: plum tinted over the pale Dawn read 3.9:1
+     under the white store labels, measured; deep plum reads 5.4:1, above
+     the 4.5:1 WCAG asks for small text. Dark mode keeps plum (6.3:1). */
+  --glass-plum: rgba(94,68,120,.84); --glass-plum-hover: rgba(74,52,96,.9);
 }
 :root[data-theme="dark"] {
   --glass-bg: rgba(40,32,52,.48); --glass-strong: rgba(48,39,62,.62);
   --glass-edge: rgba(255,255,255,.14); --glass-hi: rgba(255,255,255,.10);
   --glass-shadow: 0 18px 48px rgba(0,0,0,.38);
+  --glass-plum: rgba(124,94,155,.84); --glass-plum-hover: rgba(94,68,120,.9);
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --glass-bg: rgba(255,255,255,.86); --glass-strong: rgba(255,255,255,.92); }
