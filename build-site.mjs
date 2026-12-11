@@ -465,7 +465,7 @@ ${THEME_HEAD}${head ? `\n${head}` : ''}
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="apple-itunes-app" content="app-id=${APPLE_APP_ID}" />
-${jsonLd ? ldJson(jsonLd) : ''}</head>
+${jsonLd ? [].concat(jsonLd).map(ldJson).join('') : ''}</head>
 <body>
 ${(topBar || ((h) => h))(header(lang, activeKey || pageKey, altHref))}
 ${bare ? body : `<main class="wrap${wide ? ' wrap-wide' : ''}${wrapClass}">
@@ -779,18 +779,43 @@ ${c.toolsGrid.items.map((it) => `    <figure class="toolcard">
 <ul class="cards">
 ${cards}
 </ul>`;
-  // WebSite is the one JSON-LD node with a visible effect: it is what Google
-  // uses for the site name shown above a result. Deliberately nothing else.
-  // No SearchAction (the sitelinks search box was removed in 2024), and no
-  // BreadcrumbList (no visible breadcrumb trail exists to mark up).
-  const jsonLd = {
+  // WebSite is what Google uses for the site name shown above a result; it
+  // keeps a script of its own, unchanged. Organization and MobileApplication
+  // (ruling 928, Findability, 2026-12-11) tell a search that purl.no, the
+  // two store pages and Instagram are one Purl, with its logo; no rich result
+  // is promised. Left out on purpose: offers (no "free" claim since
+  // 2026-10-14, and Pro may be paid), aggregateRating (Google wants ratings
+  // shown on the page itself), any person's name. No SearchAction (the
+  // sitelinks search box was removed in 2024), and no BreadcrumbList (no
+  // visible breadcrumb trail exists to mark up).
+  const stores = [SITE.appStoreUrl, SITE.playUrl];
+  const jsonLd = [{
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: SITE.name,
     alternateName: `${SITE.name}.`,
     url: abs(lang === 'no' ? '/no/' : '/'),
     inLanguage: COPY[lang].htmlLang,
-  };
+  }, {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    '@id': abs('/#org'),
+    name: SITE.name,
+    alternateName: `${SITE.name}.`,
+    url: abs('/'),
+    logo: abs('/assets/apple-touch-icon.png'),
+    sameAs: [SITE.instagram, ...stores],
+  }, {
+    '@context': 'https://schema.org',
+    '@type': 'MobileApplication',
+    name: `${SITE.name}.`,
+    url: abs('/'),
+    operatingSystem: 'iOS, iPadOS, Android',
+    applicationCategory: 'LifestyleApplication',
+    inLanguage: ['en', 'nb'],
+    publisher: { '@id': abs('/#org') },
+    sameAs: stores,
+  }];
   return shell({ lang, pageKey: 'home', path: link(lang, 'home').slice(BASE.length), title: c.tagline.replace('&amp;', '&'), description: c.desc, body, wide: true, jsonLd });
 }
 
