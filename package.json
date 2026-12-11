@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Public site for Purl: landing, guide, privacy, terms, support, changelog, roadmap, press and feedback.",
   "scripts": {
-    "build": "node build-site.mjs"
+    "build": "node build-site.mjs",
+    "staging": "node staging.mjs"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
