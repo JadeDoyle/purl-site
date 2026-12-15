@@ -783,9 +783,17 @@ body { overflow-x: clip; }
    down"): glass cards under soft washes and glows in the Dawn colours. Last
    in the file so it wins over the plain card rules above. */
 .pillars, .toolsband, .ipadband { position: relative; isolation: isolate; }
+/* Each wash is a full-width box that ends 36 px above and below its band. The
+   mask fades every wash to nothing at its top and bottom edge, whatever its
+   own background, so a band always blends into the page and the next band.
+   Without it the Tools wash, whose radial blobs are still coloured at the
+   box edge, cut a hard line under the chart phones and above Sync (reported
+   2026-12-15). */
 .pillars::before, .toolsband::before, .ipadband::before {
   content: ''; position: absolute; z-index: -1;
   top: -36px; bottom: -36px; left: calc(50% - 50vw); right: calc(50% - 50vw);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 75%, transparent);
 }
 .pillars::before, .ipadband::before { background: linear-gradient(to bottom, rgba(251,248,245,0), rgba(233,220,245,.55) 35%, rgba(251,229,218,.5) 70%, rgba(251,248,245,0)); }
 :root[data-theme="dark"] .pillars::before, :root[data-theme="dark"] .ipadband::before { background: linear-gradient(to bottom, rgba(26,22,32,0), rgba(60,44,84,.55) 35%, rgba(70,44,40,.45) 70%, rgba(26,22,32,0)); }
