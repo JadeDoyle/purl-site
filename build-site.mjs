@@ -984,26 +984,33 @@ ${section('Later', 'Further out, not yet scheduled.', later, 'road-later')}
 }
 
 // --- press ---------------------------------------------------------------
-// The pictures are committed, one set per language, full size beside a small
-// WebP for the page, and a ZIP of the set with the logo (Purl
-// `tools/site-shots/README.md`, "The press kit"). Every photo in them is the
-// tester's own work: press prints them, so no designer's photo may be in view.
-const SHOTS = [
-  ['projects', 'png'],
-  ['stash', 'png'],
-  ['pdf-counters', 'png'],
-  ['knit-chart', 'png'],
-  ['crochet-chart', 'png'],
-  ['ipad-colour-chart', 'jpg'],
-];
+// The press kit holds exactly the home page's pictures, in the home page's
+// order, refreshed with it (ruling 1079). The page shows the home page's own
+// WebPs; the full-size downloads and a ZIP per language sit in
+// assets/press/<lang>/ (Purl `tools/site-shots/press-kit.py`). Every photo in
+// them is the tester's own work: press prints them.
+// The captions are the home page's words for each picture: a feature's
+// eyebrow, a band or grid item's title. The yarn library's picture has no
+// title of its own on the page.
+const PRESS_LIBRARY = { en: 'Yarn library', no: 'Garnbiblioteket' };
+function homeShots(lang) {
+  const c = COPY[lang].landing;
+  const items = (band) => band.items.map((it) => [it.img, plain(it.title)]);
+  return [
+    ['stash', plain(c.feat[2].eyebrow)],
+    ...FEAT_IMGS.map((k, i) => [k, k === 'library' ? PRESS_LIBRARY[lang] : plain(c.feat[i].eyebrow)]),
+    ...items(c.pdftools), ...items(c.makers), ...items(c.toolsGrid),
+    ['ipad', plain(c.ipad.h2)],
+  ];
+}
 function press(lang) {
   const p = COPY[lang].press;
   const hexes = [COLORS.primary, COLORS.primaryDark, COLORS.bg, COLORS.text];
   const swatches = p.swatches.map((name, i) => `    <div class="swatch"><div class="chip" style="background:${hexes[i]}"></div><div class="meta"><b>${name}</b><span>${hexes[i]}</span></div></div>`).join('\n');
-  const shots = SHOTS.map(([key, ext], i) => {
-    const wide = key.startsWith('ipad');
-    const name = p.shotNames[i];
-    return `    <figure${wide ? ' class="wide"' : ''}><a href="${u(`/assets/press/${lang}/purl-${key}.${ext}`)}" download><img src="${u(`/assets/press/${lang}/${key}.webp`)}" width="${wide ? 1200 : 480}" height="${wide ? 900 : 1076}" alt="Purl: ${escAttr(name)}" loading="lazy" /></a><figcaption>${esc(name)}</figcaption></figure>`;
+  const shots = homeShots(lang).map(([key, name]) => {
+    const wide = key === 'ipad';
+    const ext = wide ? 'jpg' : 'png';
+    return `    <figure${wide ? ' class="wide"' : ''}><a href="${u(`/assets/press/${lang}/purl-${key}.${ext}`)}" download><img src="${u(`/assets/landing/${lang}_${key}.webp`)}" width="${wide ? 1400 : 640}" height="${wide ? 973 : 1435}" alt="Purl: ${escAttr(name)}" loading="lazy" /></a><figcaption>${esc(name)}</figcaption></figure>`;
   }).join('\n');
   const factRows = p.facts.map((f) => `  <tr><th>${esc(f.label)}</th><td>${esc(f.value)}</td></tr>`).join('\n');
   const body = `<article class="prose">
