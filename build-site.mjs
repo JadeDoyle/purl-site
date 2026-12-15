@@ -984,27 +984,27 @@ ${section('Later', 'Further out, not yet scheduled.', later, 'road-later')}
 }
 
 // --- press ---------------------------------------------------------------
+// The pictures are committed, one set per language, full size beside a small
+// WebP for the page, and a ZIP of the set with the logo (Purl
+// `tools/site-shots/README.md`, "The press kit"). Every photo in them is the
+// tester's own work: press prints them, so no designer's photo may be in view.
 const SHOTS = [
-  ['01-projects.png', 'Projects', 'Prosjekter'],
-  ['02-stash.png', 'Yarn stash', 'Garnlager'],
-  ['03-patterns.png', 'A PDF pattern', 'En PDF-oppskrift'],
-  ['04-calculator.png', 'Craft calculator', 'Kalkulator'],
+  ['projects', 'png'],
+  ['stash', 'png'],
+  ['pdf-counters', 'png'],
+  ['knit-chart', 'png'],
+  ['crochet-chart', 'png'],
+  ['ipad-colour-chart', 'jpg'],
 ];
-function copyShots() {
-  const from = join(PURL, 'docs', 'release', 'screenshots', 'phone');
-  const to = join(HERE, 'assets', 'press');
-  mkdirSync(to, { recursive: true });
-  for (const [file] of SHOTS) {
-    const src = join(from, file);
-    if (existsSync(src)) copyFileSync(src, join(to, file));
-  }
-}
 function press(lang) {
   const p = COPY[lang].press;
-  const shotCap = lang === 'no' ? 2 : 1; // index into SHOTS tuple for the caption
   const hexes = [COLORS.primary, COLORS.primaryDark, COLORS.bg, COLORS.text];
   const swatches = p.swatches.map((name, i) => `    <div class="swatch"><div class="chip" style="background:${hexes[i]}"></div><div class="meta"><b>${name}</b><span>${hexes[i]}</span></div></div>`).join('\n');
-  const shots = SHOTS.map((row) => `    <figure style="margin:0"><img src="${u('/assets/press/' + row[0])}" alt="Purl: ${escAttr(row[shotCap])}" loading="lazy" /></figure>`).join('\n');
+  const shots = SHOTS.map(([key, ext], i) => {
+    const wide = key.startsWith('ipad');
+    const name = p.shotNames[i];
+    return `    <figure${wide ? ' class="wide"' : ''}><a href="${u(`/assets/press/${lang}/purl-${key}.${ext}`)}" download><img src="${u(`/assets/press/${lang}/${key}.webp`)}" width="${wide ? 1200 : 480}" height="${wide ? 900 : 1076}" alt="Purl: ${escAttr(name)}" loading="lazy" /></a><figcaption>${esc(name)}</figcaption></figure>`;
+  }).join('\n');
   const factRows = p.facts.map((f) => `  <tr><th>${esc(f.label)}</th><td>${esc(f.value)}</td></tr>`).join('\n');
   const body = `<article class="prose">
   <h1>${p.h1}</h1>
@@ -1017,6 +1017,7 @@ function press(lang) {
 ${factRows}
   <tr><th>${p.websiteLabel}</th><td><a href="${link('en', 'home')}">purl.no</a></td></tr>
   <tr><th>${p.contactLabel}</th><td><a href="mailto:${SITE.email}">${SITE.email}</a></td></tr>
+  <tr><th>Instagram</th><td><a href="${SITE.instagram}">@purl.no</a></td></tr>
 </table>
 
 <h2 class="section-title">${p.logo}</h2>
@@ -1028,6 +1029,7 @@ ${swatches}
 </div>
 
 <h2 class="section-title">${p.shots}</h2>
+<article class="prose"><p>${p.shotsBody} <a href="${u(`/assets/press/purl-press-${lang}.zip`)}" download>${p.zipLabel}</a>.</p></article>
 <div class="shots">
 ${shots}
 </div>`;
@@ -1690,16 +1692,22 @@ function faviconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${COLORS.bg}"/><image href="${logoDataUri()}" x="5" y="5" width="54" height="54"/></svg>`;
 }
 function ogSvg() {
-  let stitches = '';
-  for (let x = 90; x < 1120; x += 46) stitches += `<path d="M${x} 560 l23 -26 l23 26" />`;
+  // Two phones from the press pictures beside the logo. resvg reads PNG only.
+  const png = (key) => `data:image/png;base64,${readFileSync(join(HERE, 'assets', 'press', 'en', `purl-${key}.png`)).toString('base64')}`;
+  const phone = (key, x, y, w, id) => {
+    const h = Math.round(w * 2891 / 1290);
+    return `<rect x="${x - 9}" y="${y - 9}" width="${w + 18}" height="${h + 18}" rx="41" fill="#1C1622"/>
+  <clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="32"/></clipPath>
+  <image href="${png(key)}" x="${x}" y="${y}" width="${w}" height="${h}" clip-path="url(#${id})"/>`;
+  };
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="${COLORS.bg}"/>
-  <g fill="none" stroke="${COLORS.primary}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.22">${stitches}</g>
-  <image href="${logoDataUri()}" x="110" y="150" width="250" height="250"/>
-  <text x="398" y="285" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="118" fill="${COLORS.primaryDark}">Purl.</text>
-  <text x="404" y="345" font-family="Arial, Helvetica, sans-serif" font-size="37" fill="${COLORS.muted}">Knitting &amp; crochet companion</text>
-  <text x="404" y="410" font-family="Arial, Helvetica, sans-serif" font-size="29" fill="${COLORS.primary}">Private, offline, and on your device</text>
-  <text x="404" y="455" font-family="Arial, Helvetica, sans-serif" font-size="25" fill="${COLORS.muted}">purl.no</text>
+  ${phone('projects', 598, 118, 262, 'a')}
+  ${phone('stash', 886, 62, 262, 'b')}
+  <image href="${logoDataUri()}" x="56" y="92" width="190" height="190"/>
+  <text x="76" y="392" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="112" fill="${COLORS.primaryDark}">Purl.</text>
+  <text x="80" y="456" font-family="Arial, Helvetica, sans-serif" font-size="36" fill="${COLORS.muted}">Knitting &amp; crochet companion</text>
+  <text x="80" y="520" font-family="Arial, Helvetica, sans-serif" font-size="32" fill="${COLORS.primary}">purl.no</text>
 </svg>`;
 }
 async function buildIcons() {
@@ -1883,7 +1891,6 @@ function copyWellKnown() {
 async function main() {
   if (!existsSync(PURL)) { console.error(`Sibling Purl repo not found at ${PURL}`); process.exit(1); }
   await loadRatings();
-  copyShots();
   copyWellKnown();
 
   // English + Norwegian pages
