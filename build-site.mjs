@@ -1769,7 +1769,11 @@ function verifyNoFreeClaim() {
   for (const file of WRITTEN) {
     const rel = file.replace(HERE, '').replace(/\\/g, '/');
     if (!rel.endsWith('.html') || /^\/(no\/)?(privacy|terms)\//.test(rel)) continue;
-    const words = text(readFileSync(file, 'utf8'));
+    let words = text(readFileSync(file, 'utf8'));
+    // Ruling 1083 (2026-12-16): the press page's price line, in the tester's
+    // words, is the one exception; only that exact sentence on that page.
+    if (rel === '/press/index.html') words = words.replace('Free to download, no subscription.', ' ');
+    if (rel === '/no/press/index.html') words = words.replace('Gratis å laste ned, ingen abonnement.', ' ');
     const hit = (/^\/(changelog|roadmap)\//.test(rel) ? claim : bare).exec(words);
     if (hit) problems.push(`${rel}: "...${words.slice(Math.max(0, hit.index - 50), hit.index + 30)}..."`);
   }
