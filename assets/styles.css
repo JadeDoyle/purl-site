@@ -471,6 +471,46 @@ body { overflow-x: clip; }
 .points li::before { content: ''; position: absolute; left: 0; top: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
 .lfeature-shot { flex: 0.8; display: flex; justify-content: center; }
 .lfeature-shot .phoneframe { width: min(250px, 70vw); }
+/* The Stash feature's three screens in turn (stashFade() in build-site.mjs,
+   ruling 1105): a 12 s cycle, each screen 4 s, a 0.6 s crossfade. Negative
+   delays start every frame mid-cycle, so the first screen shows at once.
+   The box has its shape before the pictures load and a screen-coloured
+   ground, so a crossfade never shows the dark frame through. */
+.fadebox { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.fade { display: block; position: relative; width: 100%; aspect-ratio: 640 / 1435; border-radius: 31px; overflow: hidden; background: #FBF8F5; }
+:root[data-theme="dark"] .fade { background: #16121B; }
+.fade-frame { position: absolute; inset: 0; opacity: 0; animation: stash-frame 12s linear infinite; }
+.fade-frame .shot { height: 100%; }
+.fade-frame img { height: 100%; object-fit: cover; }
+.fade-frame:nth-child(1), .fade-chip:nth-of-type(1) { animation-delay: 0s; }
+.fade-frame:nth-child(2), .fade-chip:nth-of-type(2) { animation-delay: -8s; }
+.fade-frame:nth-child(3), .fade-chip:nth-of-type(3) { animation-delay: -4s; }
+@keyframes stash-frame { 0%, 28.33% { opacity: 1; } 33.33%, 95% { opacity: 0; } 100% { opacity: 1; } }
+.fade-chips { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; max-width: 100%; }
+.fade-chip { font: inherit; font-size: 13px; font-weight: 600; line-height: 1; padding: 7px 11px; min-height: 30px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; animation: stash-chip 12s linear infinite; }
+@keyframes stash-chip {
+  0%, 30% { background: var(--primary-dark); border-color: var(--primary-dark); color: var(--bg); }
+  31.5%, 98.5% { background: var(--surface); border-color: var(--border); color: var(--muted); }
+  100% { background: var(--primary-dark); border-color: var(--primary-dark); color: var(--bg); }
+}
+.fade-chip:focus-visible, .fade-hold:focus-visible { outline: 3px solid #7C5E9B; outline-offset: 2px; }
+:root[data-theme="dark"] .fade-chip:focus-visible, :root[data-theme="dark"] .fade-hold:focus-visible { outline-color: #CDB8EA; }
+.fade-hold { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+.fade-hold[hidden] { display: none; }
+.fade-hold svg { width: 12px; height: 12px; fill: currentColor; }
+.fade-hold .i-play, .fade-hold.is-paused .i-pause { display: none; }
+.fade-hold.is-paused .i-play { display: block; }
+[data-held] .fade-frame, [data-held] .fade-chip { animation-play-state: paused; }
+/* A picked screen: no turning, that screen and its button only. */
+[data-pick] .fade-frame, [data-pick] .fade-chip { animation: none; }
+[data-pick] .fade-frame { opacity: 0; }
+[data-pick="0"] .fade-frame:nth-child(1), [data-pick="1"] .fade-frame:nth-child(2), [data-pick="2"] .fade-frame:nth-child(3) { opacity: 1; }
+.fade-chip[aria-pressed="true"] { background: var(--primary-dark); border-color: var(--primary-dark); color: var(--bg); }
+@media (prefers-reduced-motion: reduce) {
+  .fade-frame, .fade-chip { animation: none; }
+  .fadebox:not([data-pick]) .fade-frame:nth-child(1) { opacity: 1; }
+  .fadebox:not([data-pick]) .fade-chip:nth-of-type(1) { background: var(--primary-dark); border-color: var(--primary-dark); color: var(--bg); }
+}
 /* A fanned band (fanBand() in build-site.mjs): three phones over each other,
    the middle one in front, the two beside it smaller and tilted back, a
    caption under each. Sizes are shares of the band, so it holds its shape
