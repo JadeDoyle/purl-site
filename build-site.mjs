@@ -559,9 +559,62 @@ function shotPair(lang, key, fallbackAlt, hero = false) {
 // stays in code; the editable text lives in copy.json's landing.feat).
 // Stash goes LAST: the hero already shows the stash screen, so the feature
 // tour runs patterns, projects, then closes on the stash + no-paywall punch.
-// Its picture is the Yarn library's front page (Purl ruling 170): the hero
-// shows the stash itself, and the library carries the shade colours.
-const FEAT_IMGS = ['patterns', 'projects', 'library'];
+// Its picture was the Yarn library's front page (Purl ruling 170) until
+// ruling 1105.
+// Since ruling 1105 (2026-12-18) the Stash feature shows three screens in
+// turn, yarn, equipment and swatches, from copy.json's landing.stashFade.
+const FEAT_IMGS = ['patterns', 'projects', 'stash-fade'];
+
+// The Stash feature's picture (ruling 1105): three stash screens stacked in
+// one phone, each shown about 4 s and crossfaded by a CSS animation, with a
+// row of named buttons under the phone whose highlight follows the one
+// shown. A button shows its screen and stops the turning; the round button
+// pauses and plays (WCAG 2.2.2). Reduced motion shows the first screen only,
+// the buttons still switch. The box keeps the 640 x 1435 shape from the
+// start, so nothing moves while the pictures load.
+function stashFade(lang) {
+  const f = COPY[lang].landing.stashFade;
+  // A Purl checkout without the words yet: the one picture of before.
+  if (!f) return `<div class="phoneframe">${shotPair(lang, 'library', plain(COPY[lang].landing.feat[2].h2))}</div>`;
+  const frames = f.frames.map((fr) => `<span class="fade-frame">${shotPair(lang, fr.img, fr.name)}</span>`).join('');
+  const chips = f.frames.map((fr, i) => `<button type="button" class="fade-chip" data-i="${i}" aria-pressed="false">${esc(fr.name)}</button>`).join('');
+  const pause = `<button type="button" class="fade-hold" hidden aria-label="${escAttr(f.pause)}" data-pause="${escAttr(f.pause)}" data-play="${escAttr(f.play)}"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.5" y="2.5" width="3" height="11" rx="1" /><rect x="9.5" y="2.5" width="3" height="11" rx="1" /></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 2.9v10.2c0 .6.7 1 1.2.7l8-5.1c.5-.3.5-1.1 0-1.4l-8-5.1C5.7 1.9 5 2.3 5 2.9z" /></svg></button>`;
+  return `<div class="fadebox" data-fadebox>
+    <div class="phoneframe"><span class="fade">${frames}</span></div>
+    <div class="fade-chips" role="group" aria-label="${escAttr(f.label)}">${chips}${pause}</div>
+  </div>${FADE_SCRIPT}`;
+}
+const FADE_SCRIPT = `
+<script>
+(function () {
+  var box = document.querySelector('[data-fadebox]');
+  if (!box) return;
+  var hold = box.querySelector('.fade-hold');
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var chips = [].slice.call(box.querySelectorAll('.fade-chip'));
+  function held(on) {
+    if (on) box.setAttribute('data-held', ''); else box.removeAttribute('data-held');
+    hold.classList.toggle('is-paused', on);
+    hold.setAttribute('aria-label', hold.getAttribute(on ? 'data-play' : 'data-pause'));
+  }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      box.setAttribute('data-pick', c.getAttribute('data-i'));
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+      if (!still) held(true);
+    });
+  });
+  if (still) return;
+  hold.hidden = false;
+  hold.addEventListener('click', function () {
+    if (box.hasAttribute('data-held')) {
+      box.removeAttribute('data-pick');
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      held(false);
+    } else held(true);
+  });
+})();
+</script>`;
 
 // A fanned band (the maintainer, 2026-10-18 22:09): three phones over each
 // other, the middle one in front and the two beside it tilted back, with a
@@ -725,7 +778,7 @@ function landing(lang) {
 ${points}
     </ul>
   </div>
-  <div class="lfeature-shot"><div class="phoneframe">${shotPair(lang, img, plain(ft.h2))}</div></div>
+  <div class="lfeature-shot">${img === 'stash-fade' ? stashFade(lang) : `<div class="phoneframe">${shotPair(lang, img, plain(ft.h2))}</div>`}</div>
 </section>`;
   }).join('\n');
   const body = `<section class="lhero">
@@ -998,7 +1051,9 @@ function homeShots(lang) {
   const items = (band) => band.items.map((it) => [it.img, plain(it.title)]);
   return [
     ['stash', plain(c.feat[2].eyebrow)],
-    ...FEAT_IMGS.map((k, i) => [k, k === 'library' ? PRESS_LIBRARY[lang] : plain(c.feat[i].eyebrow)]),
+    // The Stash feature's three screens (ruling 1105) are not in the press
+    // kit yet: it keeps the yarn library's picture there.
+    ...FEAT_IMGS.map((k) => (k === 'stash-fade' ? 'library' : k)).map((k, i) => [k, k === 'library' ? PRESS_LIBRARY[lang] : plain(c.feat[i].eyebrow)]),
     ...items(c.pdftools), ...items(c.makers), ...items(c.toolsGrid),
     ['ipad', plain(c.ipad.h2)],
   ];

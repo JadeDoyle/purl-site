@@ -126,7 +126,40 @@
       <li>Every gauge swatch with its yarn, needle or hook, stitches, rows and a photo</li>
     </ul>
   </div>
-  <div class="lfeature-shot"><div class="phoneframe"><span class="shot"><img class="img-light" src="/assets/landing/en_library.webp" alt="The Yarn library in Purl: 42 brands, 1,691 yarns and 36,313 shades, your own yarns, Substitute yarn, and each brand with a row of its shade colours" loading="lazy" /><img class="img-dark" src="/assets/landing/en_library_dark.webp" alt="The Yarn library in Purl: 42 brands, 1,691 yarns and 36,313 shades, your own yarns, Substitute yarn, and each brand with a row of its shade colours" loading="lazy" /></span></div></div>
+  <div class="lfeature-shot"><div class="fadebox" data-fadebox>
+    <div class="phoneframe"><span class="fade"><span class="fade-frame"><span class="shot"><img class="img-light" src="/assets/landing/en_stash-yarn.webp" alt="The Stash screen in Purl on Yarn: totals in grams and metres, then each yarn with its maker, a row of its shade colours, its skeins and its gauge" loading="lazy" /><img class="img-dark" src="/assets/landing/en_stash-yarn_dark.webp" alt="The Stash screen in Purl on Yarn: totals in grams and metres, then each yarn with its maker, a row of its shade colours, its skeins and its gauge" loading="lazy" /></span></span><span class="fade-frame"><span class="shot"><img class="img-light" src="/assets/landing/en_stash-equipment.webp" alt="The Stash screen in Purl on Equipment: how many needles, hooks and cables you have, the sizes you own, and interchangeable tips listed by size and material" loading="lazy" /><img class="img-dark" src="/assets/landing/en_stash-equipment_dark.webp" alt="The Stash screen in Purl on Equipment: how many needles, hooks and cables you have, the sizes you own, and interchangeable tips listed by size and material" loading="lazy" /></span></span><span class="fade-frame"><span class="shot"><img class="img-light" src="/assets/landing/en_stash-swatches.webp" alt="The Stash screen in Purl on Swatches: each gauge swatch with its photo, its yarn and colour, stitches and rows per 10 cm, needle size and stitch pattern" loading="lazy" /><img class="img-dark" src="/assets/landing/en_stash-swatches_dark.webp" alt="The Stash screen in Purl on Swatches: each gauge swatch with its photo, its yarn and colour, stitches and rows per 10 cm, needle size and stitch pattern" loading="lazy" /></span></span></span></div>
+    <div class="fade-chips" role="group" aria-label="Stash screens"><button type="button" class="fade-chip" data-i="0" aria-pressed="false">Yarn</button><button type="button" class="fade-chip" data-i="1" aria-pressed="false">Equipment</button><button type="button" class="fade-chip" data-i="2" aria-pressed="false">Swatches</button><button type="button" class="fade-hold" hidden aria-label="Pause the stash pictures" data-pause="Pause the stash pictures" data-play="Play the stash pictures"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3.5" y="2.5" width="3" height="11" rx="1" /><rect x="9.5" y="2.5" width="3" height="11" rx="1" /></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 2.9v10.2c0 .6.7 1 1.2.7l8-5.1c.5-.3.5-1.1 0-1.4l-8-5.1C5.7 1.9 5 2.3 5 2.9z" /></svg></button></div>
+  </div>
+<script>
+(function () {
+  var box = document.querySelector('[data-fadebox]');
+  if (!box) return;
+  var hold = box.querySelector('.fade-hold');
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var chips = [].slice.call(box.querySelectorAll('.fade-chip'));
+  function held(on) {
+    if (on) box.setAttribute('data-held', ''); else box.removeAttribute('data-held');
+    hold.classList.toggle('is-paused', on);
+    hold.setAttribute('aria-label', hold.getAttribute(on ? 'data-play' : 'data-pause'));
+  }
+  chips.forEach(function (c) {
+    c.addEventListener('click', function () {
+      box.setAttribute('data-pick', c.getAttribute('data-i'));
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', String(o === c)); });
+      if (!still) held(true);
+    });
+  });
+  if (still) return;
+  hold.hidden = false;
+  hold.addEventListener('click', function () {
+    if (box.hasAttribute('data-held')) {
+      box.removeAttribute('data-pick');
+      chips.forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      held(false);
+    } else held(true);
+  });
+})();
+</script></div>
 </section>
 
 <section class="fanband">
