@@ -574,6 +574,7 @@ body { overflow-x: clip; }
 }
 .plumband h2 { font-size: clamp(28px, 4vw, 38px); margin: 0 0 10px; }
 .plumband p { margin: 0 0 4px; opacity: .92; }
+.plumband .plumband-btn ~ p { margin: 22px 0 0; font-size: .92em; opacity: .85; }
 .plumband .plumband-btn {
   display: inline-block; background: #FBF8F5; border-color: #FBF8F5; color: #5E4478;
   margin: 20px 5px 0; font-weight: 700;

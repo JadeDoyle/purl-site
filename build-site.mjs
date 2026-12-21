@@ -825,7 +825,7 @@ ${c.toolsGrid.items.map((it) => `    <figure class="toolcard">
   <p>${line(c.band.p1)}</p>
   <p>${line(c.band.p2)}</p>
   <a class="btn plumband-btn" href="${SITE.appStoreUrl}">${esc(c.band.cta)}</a>
-  <a class="btn plumband-btn" href="${SITE.playUrl}">${esc(c.band.ctaPlay || COPY[lang].footerLabel.play)}</a>
+  <a class="btn plumband-btn" href="${SITE.playUrl}">${esc(c.band.ctaPlay || COPY[lang].footerLabel.play)}</a>${c.band.name ? `\n  <p>${line(c.band.name)}</p>` : ''}
 </section>
 
 <h2 class="section-title">${lineHtml(c.exploreTitle)}</h2>
