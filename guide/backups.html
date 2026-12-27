@@ -76,8 +76,10 @@ are about to do something drastic.</p>
 <p>To use one, scroll to <strong>Snapshot history</strong> and tap a date. Purl compares that
 snapshot against your data now and lists only what differs, marked <strong>Deleted
 since</strong> or <strong>Changed since</strong>. Tap <strong>Restore</strong> on an item to bring it back.</p>
-<p>Restoring a changed item overwrites the current version with the snapshot
-version, so if you might want today&#39;s version back, take a snapshot first.</p>
+<p>A changed project, pattern, yarn or tool is replaced by the snapshot&#39;s
+version, so if you might want today&#39;s version back, take a snapshot first. A
+changed chart comes back as a copy beside today&#39;s. Drawings in a PDF do not
+come back from a snapshot: use <strong>Undo</strong> in the PDF.</p>
 <p>The catch: snapshots are local-only. A factory reset of your phone wipes them
 too. For off-device safety, use backup files.</p>
 <h2 id="backup-files">Backup files</h2>
@@ -86,14 +88,12 @@ and has two modes, <strong>Export</strong> and <strong>Import</strong>.</p>
 <h3 id="exporting">Exporting</h3>
 <ol>
 <li>Tap <strong>Export</strong>.</li>
-<li>Tick what you want to keep, section by section: <strong>Projects</strong>, <strong>PDF
-patterns</strong>, <strong>Patterns</strong>, <strong>Yarn</strong>, <strong>Equipment</strong>, <strong>Colour charts</strong>.
-<strong>Select all</strong> beside a section heading ticks everything in that section.
-Ticking a project brings its yarn and the pattern it is tracking along
-automatically.</li>
-<li>Tap <strong>Export</strong>, at the bottom. Every section starts open, so on a full
-library that button is a long way down; tap a section heading to fold it
-away and the bottom comes up quickly. The button shows how many items and
+<li>Everything is ticked to start with. Untick what you want to leave out:
+projects, patterns, yarn, equipment, charts, stitches, blueprints,
+counters and swatches. <strong>Clear all</strong> beside a section heading
+unticks that section, and tapping the heading folds it away. A ticked
+project brings its yarn, its patterns and its charts along automatically.</li>
+<li>Tap <strong>Export</strong>, at the bottom. The button shows how many items and
 roughly how large the file will be.</li>
 <li>Pick where it goes. On Android you choose a folder; otherwise the system
 share sheet opens, so you can put it in Drive, mail it to yourself, or save
@@ -113,6 +113,13 @@ backup&#39;s copy is more recent. Tick what you want and tap <strong>Import</str
 <p>New items are added. Items you already have keep their place and take their
 knitting progress from the backup: row counters, annotations, notes, reading
 position. Nothing you leave unticked is touched.</p>
+<p>A project you tick brings the yarn, patterns and charts it uses, if they are
+not on this device already. Yarn and charts you already
+have stay as they are, unless you tick a newer knit or crochet chart yourself.
+If you deleted a colour or knit chart on this device, and the one in its
+Recently deleted is newer than the backup&#39;s, the newer one comes back. A chart
+you deleted on another device is in Recently deleted there, so here you get the
+backup&#39;s.</p>
 <p>An older version of Purl cannot read notes from the Notes tile. If you import a
 newer backup there, update Purl and import the same file again to get your
 notes back.</p>
@@ -123,7 +130,8 @@ notes back.</p>
 <li><strong>.purlp</strong>: a single hand-written pattern. Share it from the pattern&#39;s own
 screen. Opening one adds that pattern to the library.</li>
 <li><strong>.purlt</strong>: your yarn library, for bootstrapping a friend who is starting
-from nothing. Share it from the share icon in <strong>Yarn library</strong>. See
+from nothing. Share it with <strong>Share your yarns</strong>, under <strong>Your own yarns</strong>
+in the <strong>Yarn library</strong>. See
 <a href="/guide/barcode-templates.html">Barcodes and the yarn library</a>.</li>
 </ul>
 <p>These are tiny files and do not include your yarn, projects, or photos. Just
@@ -153,13 +161,13 @@ undone.</li>
 <h2 id="moving-everything-to-a-new-phone">Moving everything to a new phone</h2>
 <ol>
 <li>On the old device, open <strong>More</strong>, then <strong>Export &amp; import</strong>.</li>
-<li>Tap <strong>Export</strong>, then <strong>Select all</strong> on every section.</li>
+<li>Tap <strong>Export</strong>. Everything is ticked to start with.</li>
 <li>Tap <strong>Export</strong> at the bottom and save the <code>.purl</code> file somewhere you can
 reach from the new device: Drive, email, a USB transfer.</li>
 <li>Install Purl on the new device.</li>
 <li>Open the <code>.purl</code> file from the new device&#39;s file manager, or open <strong>More</strong>,
 <strong>Export &amp; import</strong>, <strong>Import</strong>, then <strong>Choose backup file</strong>.</li>
-<li>Check the preview, tap <strong>Select all</strong> on every section, and tap <strong>Import</strong>.</li>
+<li>Check the preview. On a new device everything is ticked. Tap <strong>Import</strong>.</li>
 <li>Close and reopen Purl.</li>
 </ol>
 <p>The new device is empty, so nothing collides. PDFs, photos, drawings,
