@@ -2,14 +2,19 @@
  * Purl web demo: serves stored files by URL (docs/features/web-demo.md, WD-12).
  *
  * The app keeps a visitor's files in IndexedDB (`src/webStandIns/fs/store.ts`,
- * database `purl-fs`, store `data`, keyed by path). An <Image> asks for
+ * database `purl-fs`, store `data`, keyed by path; the whole app keeps them
+ * in `purl-app`, `src/webStandIns/storage.app.ts`, and has this file inside its
+ * own worker, `tools/web-demo/appSite.mjs`). An <Image> asks for
  * `/__purlfs/<path under /purl/>`; this answers from that database. Every other
  * request is left to the browser: the worker answers `/__purlfs/*` and nothing
  * else (WD-50.2), so it can never hand one login a build meant for another.
  */
 'use strict';
 
-self.addEventListener('install', function () { self.skipWaiting(); });
+var APP = self.PURL_APP === true;
+
+// A new version of the whole app waits for a click (`tools/web-demo/appWorker.js`).
+self.addEventListener('install', function () { if (!APP) self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 
 var TYPES = {
@@ -19,8 +24,11 @@ var TYPES = {
 
 function openDb() {
   return new Promise(function (resolve, reject) {
-    var r = indexedDB.open('purl-fs', 1);
+    // The app's database is opened as it stands, whatever its format, and
+    // never made here: the page alone does that.
+    var r = APP ? indexedDB.open('purl-app') : indexedDB.open('purl-fs', 1);
     r.onupgradeneeded = function () {
+      if (APP) { r.transaction.abort(); return; }
       ['meta', 'data'].forEach(function (s) { if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s); });
     };
     r.onsuccess = function () { resolve(r.result); };
@@ -31,9 +39,10 @@ function openDb() {
 function readFile(path) {
   return openDb().then(function (db) {
     return new Promise(function (resolve, reject) {
+      // Closed after each read: an open connection holds up a new format.
       var g = db.transaction(['data'], 'readonly').objectStore('data').get(path);
-      g.onsuccess = function () { resolve(g.result); };
-      g.onerror = function () { reject(g.error); };
+      g.onsuccess = function () { db.close(); resolve(g.result); };
+      g.onerror = function () { db.close(); reject(g.error); };
     });
   });
 }
